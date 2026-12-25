@@ -60,6 +60,16 @@
         .mockup-content { position: relative; z-index: 2; width: 100%; display: flex; flex-direction: column; align-items: center; }
         .mockup-badge { background: #28a745; color: #fff; padding: 4px 10px; border-radius: 4px; font-size: 11px; font-weight: bold; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; }
         .mockup-color-panel { width: 85%; height: 56px; border-radius: 6px; border: 2px solid rgba(255,255,255,0.45); margin: 6px 0; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 2px 5px rgba(0,0,0,0.4); transition: background 0.3s ease; }
+
+        @media print {
+            body { background: #fff; margin: 0; padding: 0; max-width: none; }
+            .card { box-shadow: none; border: none; padding: 0; }
+            .card > :not(#resultArea) { display: none !important; }
+            #resultArea { display: block !important; border: none; box-shadow: none; margin: 0; padding: 0; }
+            #actionButtonsContainer { display: none !important; }
+            #technicalDossierBox { break-inside: avoid; }
+            .diagnostic-photo { break-inside: avoid; }
+        }
     </style>
 </head>
 <body>
@@ -297,8 +307,6 @@
             <p id="login-msg" style="font-size: 12px; margin-top: 10px; text-align: center; font-weight: bold;"></p>
         </div>
     </div>
-
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
     <script>
         const RENDER_BACKEND_URL = 'https://vision-infix.onrender.com';
@@ -725,19 +733,7 @@
         });
 
         function scaricaDossierPdf() {
-            const element = document.getElementById('resultArea');
-            const actionButtons = document.getElementById('actionButtonsContainer');
-            if (actionButtons) actionButtons.style.display = 'none';
-
-            html2pdf().from(element).set({
-                margin: 10,
-                filename: 'Dossier_Tecnico_Vision_INFIX.pdf',
-                image: { type: 'jpeg', quality: 0.92 },
-                html2canvas: { scale: 1.5, useCORS: true },
-                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-            }).save().then(() => {
-                if (actionButtons) actionButtons.style.display = 'flex';
-            });
+            window.print();
         }
 
         function resettaNuovaSimulazione() {
