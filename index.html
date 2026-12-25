@@ -56,8 +56,10 @@
         .diagnostic-photo img { width: 100%; height: 210px; object-fit: contain; background: #fff; border-radius: 5px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
         
         .mockup-after-box { width: 100%; height: 210px; background: #111; color: #fff; border-radius: 5px; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 15px; box-sizing: border-box; position: relative; box-shadow: 0 2px 8px rgba(0,0,0,0.2); text-align: center; overflow: hidden; }
+        .mockup-after-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.35; filter: saturate(1.2); }
+        .mockup-content { position: relative; z-index: 2; width: 100%; display: flex; flex-direction: column; align-items: center; }
         .mockup-badge { background: #28a745; color: #fff; padding: 4px 10px; border-radius: 4px; font-size: 11px; font-weight: bold; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; }
-        .mockup-color-panel { width: 85%; height: 60px; border-radius: 6px; border: 2px solid rgba(255,255,255,0.3); margin: 6px 0; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 2px 5px rgba(0,0,0,0.4); transition: background 0.3s ease; }
+        .mockup-color-panel { width: 85%; height: 56px; border-radius: 6px; border: 2px solid rgba(255,255,255,0.45); margin: 6px 0; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 2px 5px rgba(0,0,0,0.4); transition: background 0.3s ease; }
     </style>
 </head>
 <body>
@@ -134,7 +136,6 @@
                 <input type="file" id="photoInput" accept="image/*" required>
             </div>
 
-            <!-- LIVELLO 1: MACRO-CATEGORIA -->
             <div class="form-group">
                 <label for="macroCategorySelect">🗂️ 2. Seleziona la Macro-Categoria</label>
                 <select id="macroCategorySelect" onchange="gestisciCascataMenu()" required>
@@ -155,7 +156,6 @@
                 <input type="text" id="customMacroInput" placeholder="Es. Facciata continua, Veranda speciale...">
             </div>
 
-            <!-- LIVELLO 2: MODELLO SPECIFICO -->
             <div class="form-group">
                 <label for="productSelect">🔍 3. Seleziona il Modello Scelto</label>
                 <select id="productSelect" onchange="verificaAltroProdotto()" disabled required>
@@ -168,7 +168,6 @@
                 <input type="text" id="customProductInput" placeholder="Es. Infisso triplo vetro asimmetrico...">
             </div>
 
-            <!-- LIVELLO 3: MATERIALE TELAIO -->
             <div class="form-group">
                 <label for="materialSelect" id="materialLabel">🧱 4. Seleziona il Materiale Strutturale</label>
                 <select id="materialSelect" onchange="verificaAltroMateriale()" disabled required>
@@ -181,7 +180,6 @@
                 <input type="text" id="customMaterialInput" placeholder="Es. Alluminio-Legno con fibra di vetro...">
             </div>
 
-            <!-- LIVELLO 4: TIPOLOGIA VETRO / PANNELLO -->
             <div class="form-group">
                 <label for="glassSelect" id="glassLabel">🪟 5. Tipologia Vetro o Inserto Pannello</label>
                 <select id="glassSelect" onchange="verificaAltroVetro()" disabled required>
@@ -194,7 +192,6 @@
                 <input type="text" id="customGlassInput" placeholder="Es. Vetro blindato stratificato anti-sfondamento...">
             </div>
 
-            <!-- CAMPO DINAMICO: CONTROTELAIO -->
             <div class="form-group" id="subframeGroup" style="display: none;">
                 <label for="subframeSelect">🛠️ 6. Stato del Controtelaio / Tipo di Posa</label>
                 <select id="subframeSelect">
@@ -205,7 +202,6 @@
                 </select>
             </div>
 
-            <!-- CAMPO DINAMICO: CASSONETTO -->
             <div class="form-group" id="shutterBoxGroup" style="display: none;">
                 <label for="shutterBoxSelect">📦 7. Situazione Cassonetto / Vano Superiore</label>
                 <select id="shutterBoxSelect">
@@ -216,25 +212,21 @@
                 </select>
             </div>
 
-            <!-- CAMPO DI TESTO LIBERO PER LA FINITURA INTERPRETATA DALL'IA -->
             <div class="form-group">
                 <label for="finishInput">🎨 8. Specifica Colore / Finitura del "Dopo" (Qualsiasi RAL, es. RAL 7009, o tinta personalizzata)</label>
                 <input type="text" id="finishInput" placeholder="Es. RAL 7009, Grigio Verde, Noce scuro..." required>
             </div>
 
-            <!-- DOMANDA APERTA -->
             <div class="form-group" style="background: #fff8e1; border: 1px solid #ffe0b2; padding: 12px; border-radius: 6px;">
                 <label for="openQuestionInput" style="color: #f57f17; font-weight: bold;">💬 Domanda aperta o richiesta specifica per l'IA (opzionale)</label>
                 <textarea id="openQuestionInput" rows="3" placeholder="Es. Posso montare questa porta dentro una botte di vino?..."></textarea>
             </div>
 
-            <!-- NOTE DI CANTIERE -->
             <div class="form-group">
                 <label for="customUserRequest">✏️ 9. Note o criticità tecniche di cantiere (opzionale)</label>
                 <textarea id="customUserRequest" rows="2" placeholder="Es. Presenza di spifferi storici, condensa termica..."></textarea>
             </div>
 
-            <!-- PULSANTE DI GENERAZIONE DOSSIER -->
             <div style="background: #e3f2fd; border: 2px dashed #2196f3; padding: 15px; border-radius: 8px; text-align: center; margin-top: 10px;">
                 <h4 style="margin: 0 0 8px 0; color: #0d47a1; font-size: 14px;">🚀 Genera Dossier Analisi Comparativa (Prima vs Dopo)</h4>
                 <p style="font-size: 12px; color: #333; margin: 0 0 12px 0;">
@@ -255,39 +247,37 @@
             </div>
         </div>
 
-        <!-- AREA RISULTATI CON DOPPIA VISUALIZZAZIONE AFFIANCATA -->
         <div id="resultArea" class="result-box">
             <h3 style="margin-top:0; color:#111; font-size: 1.3rem; text-align: center;">Dossier Tecnico Ufficiale Vision INFIX®</h3>
             <p id="resultSubtitle" style="font-size: 12px; color: #666; font-weight: bold; text-align: center;"></p>
             
             <div class="diagnostic-grid">
-                <!-- COLONNA 1: IL PRIMA (FOTO REALE) -->
                 <div class="diagnostic-photo">
                     <h4 style="margin: 0 0 8px 0; font-size: 13px; color: #111;">Stato Attuale (Il Prima)</h4>
                     <img id="beforeImage" alt="Foto Originale Cantiere">
                 </div>
 
-                <!-- COLONNA 2: IL DOPO (MOCKUP TECNICO / SIMULAZIONE EVOLUTA) -->
                 <div class="diagnostic-photo">
                     <h4 style="margin: 0 0 8px 0; font-size: 13px; color: #111;">Soluzione Installata (Il Dopo - Simulato)</h4>
                     <div class="mockup-after-box">
-                        <div class="mockup-badge">Vision INFIX® Verified</div>
-                        <div id="mockupColorPanel" class="mockup-color-panel">
-                            <span id="mockupPanelText" style="font-size: 11px; font-weight: bold; text-shadow: 0 1px 3px rgba(0,0,0,0.8); color: #fff;">Tinta Applicata</span>
+                        <img id="mockupAfterBg" class="mockup-after-bg" alt="Anteprima Cantiere">
+                        <div class="mockup-content">
+                            <div class="mockup-badge">Vision INFIX® Verified</div>
+                            <div id="mockupColorPanel" class="mockup-color-panel">
+                                <span id="mockupPanelText" style="font-size: 11px; font-weight: bold; text-shadow: 0 1px 3px rgba(0,0,0,0.8); color: #fff;">Tinta Applicata</span>
+                            </div>
+                            <div id="mockupProductText" style="font-size: 11px; font-weight: bold; margin-top: 2px;">Configurazione</div>
+                            <div id="mockupFinishText" style="font-size: 10px; color: #ddd; margin-top: 1px;">Finitura</div>
                         </div>
-                        <div id="mockupProductText" style="font-size: 11px; font-weight: bold; margin-top: 2px;">Configurazione</div>
-                        <div id="mockupFinishText" style="font-size: 10px; color: #aaa; margin-top: 1px;">Finitura</div>
                     </div>
                 </div>
             </div>
 
-            <!-- DOSSIER TECNICO & ANALISI -->
             <div id="technicalDossierBox" style="margin-top: 15px; background: #f0f4f8; border-left: 4px solid #0056b3; padding: 15px; border-radius: 6px; box-sizing: border-box; width: 100%;">
                 <h4 style="margin: 0 0 8px 0; color: #0056b3; font-size: 14px;">📊 Analisi Comparativa & Argomenti di Vendita</h4>
-                <p id="technicalDossierText" style="font-size: 13px; color: #111318; font-weight: 500; margin: 0; line-height: 1.5; white-space: pre-line;"></p>
+                <div id="technicalDossierText" style="font-size: 13px; color: #111318; font-weight: 500; margin: 0; line-height: 1.5; white-space: pre-line;"></div>
             </div>
 
-            <!-- PULSANTI AZIONE (PDF & NUOVA CONSULENZA) -->
             <div id="actionButtonsContainer" style="margin-top: 20px; border-top: 1px solid #e9ecef; padding-top: 15px; display: flex; gap: 10px; flex-wrap: wrap;">
                 <button onclick="scaricaDossierPdf()" style="background: #28a745; color: white; border: none; padding: 12px 20px; border-radius: 6px; font-weight: bold; font-size: 14px; cursor: pointer; flex: 1;">📥 Scarica Dossier in PDF Ufficiale</button>
                 <button onclick="resettaNuovaSimulazione()" style="background: #6c757d; color: white; border: none; padding: 12px 20px; border-radius: 6px; font-weight: bold; cursor: pointer; flex: 1;">🔄 Nuova Consulenza</button>
@@ -295,7 +285,6 @@
         </div>
     </div>
 
-    <!-- MODALI LOGIN / RESET -->
     <div id="login-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 1000;">
         <div style="background: #fff; padding: 25px; border-radius: 10px; width: 320px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); text-align: left; box-sizing: border-box;">
             <h3 style="margin-top: 0; color: #111; font-size: 1.2rem;">Accedi a Vision INFIX®</h3>
@@ -309,7 +298,6 @@
         </div>
     </div>
 
-    <!-- Libreria html2pdf per il download del PDF -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
     <script>
@@ -327,24 +315,9 @@
                     { val: "altro_prodotto", text: "➕ Altro modello personalizzato..." }
                 ],
                 materialiLabel: "🧱 4. Materiale Profilo / Telaio Serramento",
-                materiali: [
-                    "PVC ad alto isolamento termico multi-camera", 
-                    "Alluminio a Taglio Termico con camere d'aria maggiorate", 
-                    "Legno Naturale (Massello / Lamellare pregiato)", 
-                    "Legno-Alluminio (Interno Legno caldo / Esterno Alluminio protettivo)", 
-                    "Acciaio Minimal / Acciaio Inox / Corten", 
-                    "altro_materiale"
-                ],
+                materiali: ["PVC ad alto isolamento termico multi-camera", "Alluminio a Taglio Termico con camere d'aria maggiorate", "Legno Naturale (Massello / Lamellare pregiato)", "Legno-Alluminio (Interno Legno caldo / Esterno Alluminio protettivo)", "Acciaio Minimal / Acciaio Inox / Corten", "altro_materiale"],
                 vetriLabel: "🪟 5. Tipologia & Finitura Vetro",
-                vetri: [
-                    "Doppio Vetro Trasparente Basso Emissivo con Gas Argon", 
-                    "Triplo Vetro ad alto abbattimento acustico e termico", 
-                    "Vetro Satinato / Opaco Privacy totale", 
-                    "Vetro Fumé / Controllo Solare Riflettente", 
-                    "Vetro Antisfondamento Stratificato di Sicurezza P4A", 
-                    "Vetro Sabbiato Decorativo / Cinchillà", 
-                    "altro_vetro"
-                ]
+                vetri: ["Doppio Vetro Trasparente Basso Emissivo con Gas Argon", "Triplo Vetro ad alto abbattimento acustico e termico", "Vetro Satinato / Opaco Privacy totale", "Vetro Fumé / Controllo Solare Riflettente", "Vetro Antisfondamento Stratificato di Sicurezza P4A", "Vetro Sabbiato Decorativo / Cinchillà", "altro_vetro"]
             },
             porte_interne: {
                 prodotti: [
@@ -357,22 +330,9 @@
                     { val: "altro_prodotto", text: "➕ Altro modello personalizzato..." }
                 ],
                 materialiLabel: "🧱 4. Materiale Anta & Telaio Porta Interna",
-                materiali: [
-                    "Legno Listellare / Massello nobilitato", 
-                    "Laccato Opaco / Lucido antigraffio", 
-                    "Vetro temperato di sicurezza con telaio perimetrale", 
-                    "Laminatino melaminico ad alta resistenza", 
-                    "Alluminio strutturale con pannello in vetro/legno", 
-                    "altro_materiale"
-                ],
+                materiali: ["Legno Listellare / Massello nobilitato", "Laccato Opaco / Lucido antigraffio", "Vetro temperato di sicurezza con telaio perimetrale", "Laminatino melaminico ad alta resistenza", "Alluminio strutturale con pannello in vetro/legno", "altro_materiale"],
                 vetriLabel: "🪟 5. Finitura Vetro o Decorazioni Anta",
-                vetri: [
-                    "Pannello Anta Cieco Pieno Liscio / Inciso", 
-                    "Vetro Satinato / Acidato Luce Diffusa", 
-                    "Vetro Trasparente o Extra-chiaro decorato", 
-                    "Inserti in metallo / Alluminio orizzontali", 
-                    "altro_vetro"
-                ]
+                vetri: ["Pannello Anta Cieco Pieno Liscio / Inciso", "Vetro Satinato / Acidato Luce Diffusa", "Vetro Trasparente o Extra-chiaro decorato", "Inserti in metallo / Alluminio orizzontali", "altro_vetro"]
             },
             portoncini: {
                 prodotti: [
@@ -387,22 +347,9 @@
                     { val: "altro_prodotto", text: "➕ Altro modello personalizzato..." }
                 ],
                 materialiLabel: "🧱 4. Struttura & Rivestimento Portoncino",
-                materiali: [
-                    "Profilo PVC rinforzato con anima in acciaio ed estrusione multi-camera", 
-                    "Profilo Alluminio a Taglio Termico ad alta resistenza con pannello coibentato", 
-                    "Legno Massello di Rovere / Okoumé trattato per esterni", 
-                    "Struttura Blindata in Acciaio rinforzato zincato antieffrazione", 
-                    "Legno-Alluminio (Interno caldo / Esterno in profilato d'alluminio)", 
-                    "altro_materiale"
-                ],
+                materiali: ["Profilo PVC rinforzato con anima in acciaio ed estrusione multi-camera", "Profilo Alluminio a Taglio Termico ad alta resistenza con pannello coibentato", "Legno Massello di Rovere / Okoumé trattato per esterni", "Struttura Blindata in Acciaio rinforzato zincato antieffrazione", "Legno-Alluminio (Interno caldo / Esterno in profilato d'alluminio)", "altro_materiale"],
                 vetriLabel: "🚪 5. Inserto centrale / Fiancoluce / Pannello",
-                vetri: [
-                    "Pannello Cieco Coibentato ad alto isolamento termico", 
-                    "Pannello Bugnato Classico con rilievi tradizionali", 
-                    "Vetro Blindato Antisfondamento Trasparente Basso Emissivo", 
-                    "Vetro Blindato Satinato Privacy con grata interna di sicurezza", 
-                    "altro_vetro"
-                ]
+                vetri: ["Pannello Cieco Coibentato ad alto isolamento termico", "Pannello Bugnato Classico con rilievi tradizionali", "Vetro Blindato Antisfondamento Trasparente Basso Emissivo", "Vetro Blindato Satinato Privacy con grata interna di sicurezza", "altro_vetro"]
             },
             garage: {
                 prodotti: [
@@ -414,20 +361,9 @@
                     { val: "altro_prodotto", text: "➕ Altro modello personalizzato..." }
                 ],
                 materialiLabel: "🧱 4. Struttura & Finitura Pannelli Garage",
-                materiali: [
-                    "Pannelli Coibentati 40mm in Acciaio con poliuretano", 
-                    "Acciaio Mono-lamiera zincato e verniciato", 
-                    "Legno Okoumé trattato per esterni", 
-                    "Alluminio Estruso ad alta resistenza e stabilità", 
-                    "altro_materiale"
-                ],
+                materiali: ["Pannelli Coibentati 40mm in Acciaio con poliuretano", "Acciaio Mono-lamiera zincato e verniciato", "Legno Okoumé trattato per esterni", "Alluminio Estruso ad alta resistenza e stabilità", "altro_materiale"],
                 vetriLabel: "🪟 5. Inserti Trasparenti / Oblò Garage",
-                vetri: [
-                    "Senza Oblò (Pannello cieco di massima sicurezza)", 
-                    "Oblò Rettangolari in Policarbonato Antisfondamento", 
-                    "Fila di Finestrature Panoramiche orizzontali", 
-                    "altro_vetro"
-                ]
+                vetri: ["Senza Oblò (Pannello cieco di massima sicurezza)", "Oblò Rettangolari in Policarbonato Antisfondamento", "Fila di Finestrature Panoramiche orizzontali", "altro_vetro"]
             },
             oscuranti: {
                 prodotti: [
@@ -439,20 +375,9 @@
                     { val: "altro_prodotto", text: "➕ Altro modello personalizzato..." }
                 ],
                 materialiLabel: "🧱 4. Materiale Oscurante",
-                materiali: [
-                    "Alluminio Verniciato a polveri epossidiche", 
-                    "PVC estruso ad alta stabilità termica", 
-                    "Legno massello trattato per intemperie", 
-                    "Acciaio coibentato ad alta densità", 
-                    "altro_materiale"
-                ],
+                materiali: ["Alluminio Verniciato a polveri epossidiche", "PVC estruso ad alta stabilità termica", "Legno massello trattato per intemperie", "Acciaio coibentato ad alta densità", "altro_materiale"],
                 vetriLabel: "⚙️ 5. Tipologia di Posa e Movimentazione",
-                vetri: [
-                    "Installazione con Telaio Perimetrale dedicato", 
-                    "Montaggio su cardini a muro esistenti", 
-                    "Motorizzazione con comando a pulsante / radio", 
-                    "altro_vetro"
-                ]
+                vetri: ["Installazione con Telaio Perimetrale dedicato", "Montaggio su cardini a muro esistenti", "Motorizzazione con comando a pulsante / radio", "altro_vetro"]
             },
             protezioni: {
                 prodotti: [
@@ -463,19 +388,9 @@
                     { val: "altro_prodotto", text: "➕ Altro modello personalizzato..." }
                 ],
                 materialiLabel: "🧱 4. Materiale Protezione",
-                materiali: [
-                    "Acciaio Pieno Inox Anticorrosione", 
-                    "Alluminio Estruso ad alta robustezza", 
-                    "Rete in Fibra di Vetro / Inox ad alta visibilità", 
-                    "altro_materiale"
-                ],
+                materiali: ["Acciaio Pieno Inox Anticorrosione", "Alluminio Estruso ad alta robustezza", "Rete in Fibra di Vetro / Inox ad alta visibilità", "altro_materiale"],
                 vetriLabel: "🎨 5. Design e Finitura",
-                vetri: [
-                    "Design Lineare Moderno Minimalista", 
-                    "Modello Classico con ricci e decori tradizionali", 
-                    "Telo plissettato nero oscurante / filtrante", 
-                    "altro_vetro"
-                ]
+                vetri: ["Design Lineare Moderno Minimalista", "Modello Classico con ricci e decori tradizionali", "Telo plissettato nero oscurante / filtrante", "altro_vetro"]
             },
             ristrutturazione_completa: {
                 prodotti: [
@@ -483,19 +398,15 @@
                     { val: "pacchetto_chiavi_in_mano", text: "Intervento Completo INFIX®: Serramento + Controtelaio + Soglia Termica + Posa Qualificata" }
                 ],
                 materialiLabel: "🧱 4. Sistema Integrato",
-                materiali: [
-                    "PVC ad alte prestazioni + Cassonetto monoblocco isolato", 
-                    "Alluminio a Taglio Termico + Sistema isolante perimetrale", 
-                    "Legno-Alluminio + Isolamento termico ad alta densità"
-                ],
+                materiali: ["PVC ad alte prestazioni + Cassonetto monoblocco isolato", "Alluminio a Taglio Termico + Sistema isolante perimetrale", "Legno-Alluminio + Isolamento termico ad alta densità"],
                 vetriLabel: "🪟 5. Vetro & Componenti",
-                vetri: [
-                    "Triplo Vetro basso emissivo con gas argon e canalina calda", 
-                    "Doppio vetro acustico stratificato antisfondamento", 
-                    "Vetro satinato privacy con trattamento solare"
-                ]
+                vetri: ["Triplo Vetro basso emissivo con gas argon e canalina calda", "Doppio vetro acustico stratificato antisfondamento", "Vetro satinato privacy con trattamento solare"]
             }
         };
+
+        function svegliaBackend() {
+            fetch(`${RENDER_BACKEND_URL}/health`, { method: 'GET', cache: 'no-store' }).catch(() => {});
+        }
 
         function gestisciCascataMenu() {
             const macroSelect = document.getElementById('macroCategorySelect');
@@ -572,7 +483,48 @@
         function verificaAltroMateriale() { document.getElementById('customMaterialContainer').style.display = (document.getElementById('materialSelect').value === 'altro_materiale') ? 'flex' : 'none'; }
         function verificaAltroVetro() { document.getElementById('customGlassContainer').style.display = (document.getElementById('glassSelect').value === 'altro_vetro') ? 'flex' : 'none'; }
 
+        function comprimiImmagineBase64(file, maxLato = 960, qualita = 0.72) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        let { width, height } = img;
+                        if (width > maxLato || height > maxLato) {
+                            if (width >= height) {
+                                height = Math.round((height * maxLato) / width);
+                                width = maxLato;
+                            } else {
+                                width = Math.round((width * maxLato) / height);
+                                height = maxLato;
+                            }
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+                        const dataUrl = canvas.toDataURL('image/jpeg', qualita);
+                        resolve({ dataUrl, base64: dataUrl.split(',')[1], mimeType: 'image/jpeg' });
+                    };
+                    img.onerror = reject;
+                    img.src = ev.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function formattaDossierSicuro(testo) {
+            const escaped = String(testo || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+            return escaped.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+        }
+
         window.addEventListener('DOMContentLoaded', () => {
+            svegliaBackend();
             const savedEmail = localStorage.getItem('infix_visual_user_email');
             const savedCredits = localStorage.getItem('infix_visual_credits');
             if (savedEmail) { attivaSessioneUtente(savedEmail, savedCredits); }
@@ -657,7 +609,8 @@
 
         function mostraLoginModal(e) { e.preventDefault(); document.getElementById('login-modal').style.display = 'flex'; }
         function chiudiLoginModal() { document.getElementById('login-modal').style.display = 'none'; }
-        function scrollToPacks() { window.scrollTo({ top: document.getElementById('stripePaywall').offsetTop, behavior: 'smooth' }); }
+        function mostraResetPasswordModal(e) { e.preventDefault(); alert("Per reimpostare la password contatta assistenza INFIX®."); }
+        function scrollToPacks() { window.scrollTo({ top: document.getElementById('packs-container').offsetTop, behavior: 'smooth' }); }
 
         function eseguiLoginPassword() {
             const email = document.getElementById('login-email').value.trim().toLowerCase();
@@ -676,13 +629,26 @@
             if (!file) { alert("Carica prima una foto!"); return; }
 
             const macroSelectEl = document.getElementById('macroCategorySelect');
-            const macroText = macroSelectEl.options[macroSelectEl.selectedIndex].text;
+            const macroText = (macroSelectEl.value === 'altro_macro')
+                ? (document.getElementById('customMacroInput').value.trim() || "Progetto Personalizzato")
+                : macroSelectEl.options[macroSelectEl.selectedIndex].text;
+
             const productSelectEl = document.getElementById('productSelect');
-            const productText = productSelectEl.options[productSelectEl.selectedIndex].text;
-            const materialText = document.getElementById('materialSelect').value;
-            const glassText = document.getElementById('glassSelect').value;
+            const productText = (productSelectEl.value === 'altro_prodotto' || productSelectEl.value === 'personalizzato')
+                ? (document.getElementById('customProductInput').value.trim() || "Modello Personalizzato")
+                : productSelectEl.options[productSelectEl.selectedIndex].text;
+
+            const materialSelectEl = document.getElementById('materialSelect');
+            const materialText = (materialSelectEl.value === 'altro_materiale' || materialSelectEl.value === 'personalizzato')
+                ? (document.getElementById('customMaterialInput').value.trim() || "Materiale Personalizzato")
+                : materialSelectEl.value;
+
+            const glassSelectEl = document.getElementById('glassSelect');
+            const glassText = (glassSelectEl.value === 'altro_vetro' || glassSelectEl.value === 'personalizzato')
+                ? (document.getElementById('customGlassInput').value.trim() || "Specifica Personalizzata")
+                : glassSelectEl.value;
             
-            const isSerramenti = macroSelectEl.value === 'serramenti' || macroSelectEl.value === 'ristrutturazione_completa';
+            const isSerramenti = macroSelectEl.value === 'serramenti' || macroSelectEl.value === 'ristrutturazione_completa' || macroSelectEl.value === 'altro_macro';
             const subframeText = isSerramenti ? document.getElementById('subframeSelect').value : "Non applicabile";
             const shutterBoxText = isSerramenti ? document.getElementById('shutterBoxSelect').value : "Non applicabile";
 
@@ -691,57 +657,71 @@
             const customRequest = document.getElementById('customUserRequest').value.trim();
 
             const submitBtn = document.getElementById('generateBtn');
-            submitBtn.disabled = true; submitBtn.innerText = "Elaborazione Dossier in corso... ⏳";
+            const startTime = Date.now();
+            submitBtn.disabled = true;
+            submitBtn.innerText = "Elaborazione Dossier in corso... 0s";
+            const timerId = setInterval(() => {
+                const sec = Math.floor((Date.now() - startTime) / 1000);
+                submitBtn.innerText = `Elaborazione Dossier in corso... ${sec}s`;
+            }, 1000);
 
-            const reader = new FileReader();
-            reader.onload = async function(e) {
-                const base64Full = e.target.result;
-                document.getElementById('beforeImage').src = base64Full;
-                
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 60000);
+
+            try {
+                const { dataUrl, base64, mimeType } = await comprimiImmagineBase64(file);
+                document.getElementById('beforeImage').src = dataUrl;
+                document.getElementById('mockupAfterBg').src = dataUrl;
                 document.getElementById('mockupProductText').innerText = productText;
                 document.getElementById('mockupFinishText').innerText = `Finitura: ${finishText}`;
                 document.getElementById('mockupPanelText').innerText = finishText;
 
-                const base64Data = base64Full.split(',')[1];
+                const response = await fetch(`${RENDER_BACKEND_URL}/api/visual-generate`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    signal: controller.signal,
+                    body: JSON.stringify({
+                        category: `${macroText} -> ${productText}`,
+                        finish: finishText,
+                        material: materialText,
+                        glass: glassText,
+                        subframe: subframeText,
+                        shutterBox: shutterBoxText,
+                        openQuestion: openQuestionText,
+                        userPrompt: customRequest,
+                        imageBase64: base64,
+                        mimeType
+                    })
+                });
 
-                try {
-                    const response = await fetch(`${RENDER_BACKEND_URL}/api/visual-generate`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            category: `${macroText} -> ${productText}`,
-                            finish: finishText,
-                            material: materialText,
-                            glass: glassText,
-                            subframe: subframeText,
-                            shutterBox: shutterBoxText,
-                            openQuestion: openQuestionText,
-                            userPrompt: customRequest,
-                            imageBase64: base64Data,
-                            mimeType: file.type || 'image/jpeg'
-                        })
-                    });
-                    const data = await response.json();
-                    if (response.ok && data.success) {
-                        document.getElementById('resultSubtitle').innerText = `Configurazione: ${macroText} / ${productText} | Finitura: ${finishText}`;
-                        document.getElementById('technicalDossierText').innerText = data.dossier;
-                        
-                        // Applicazione del colore dinamico calcolato da Gemini
-                        const panel = document.getElementById('mockupColorPanel');
-                        panel.style.background = data.hexColor || '#2c5e3b';
+                const rawText = await response.text();
+                let data = {};
+                try { data = JSON.parse(rawText); } catch (_) {}
 
-                        document.getElementById('resultArea').style.display = 'block';
-                        document.getElementById('resultArea').scrollIntoView({ behavior: 'smooth' });
-                    } else {
-                        alert(data.error || "Errore durante l'elaborazione del dossier.");
-                    }
-                } catch (err) {
-                    alert("Impossibile contattare il server.");
-                } finally {
-                    submitBtn.disabled = false; submitBtn.innerText = "Genera Dossier Ufficiale 📋✨";
+                if (response.ok && data.success) {
+                    document.getElementById('resultSubtitle').innerText = `Configurazione: ${macroText} / ${productText} | Finitura: ${finishText}`;
+                    document.getElementById('technicalDossierText').innerHTML = formattaDossierSicuro(data.dossier);
+                    
+                    const panel = document.getElementById('mockupColorPanel');
+                    panel.style.background = data.hexColor || '#2c5e3b';
+
+                    document.getElementById('resultArea').style.display = 'block';
+                    document.getElementById('resultArea').scrollIntoView({ behavior: 'smooth' });
+                } else {
+                    alert(data.error || `Errore server (${response.status}). Riprova tra qualche secondo.`);
                 }
-            };
-            reader.readAsDataURL(file);
+            } catch (err) {
+                if (err.name === 'AbortError') {
+                    alert("Tempo massimo superato (60s): il server ha impiegato troppo a rispondere.");
+                } else {
+                    alert("Impossibile contattare il server (controlla stato Live su Render o CORS).");
+                }
+            } finally {
+                clearInterval(timerId);
+                clearTimeout(timeoutId);
+                submitBtn.disabled = false;
+                submitBtn.innerText = "Genera Dossier Ufficiale 📋✨";
+            }
         });
 
         function scaricaDossierPdf() {
@@ -752,8 +732,8 @@
             html2pdf().from(element).set({
                 margin: 10,
                 filename: 'Dossier_Tecnico_Vision_INFIX.pdf',
-                image: { type: 'jpeg', quality: 0.98 },
-                html2canvas: { scale: 2, useCORS: true },
+                image: { type: 'jpeg', quality: 0.92 },
+                html2canvas: { scale: 1.5, useCORS: true },
                 jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
             }).save().then(() => {
                 if (actionButtons) actionButtons.style.display = 'flex';
