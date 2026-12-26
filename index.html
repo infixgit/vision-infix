@@ -715,6 +715,8 @@
 
                     document.getElementById('resultArea').style.display = 'block';
                     document.getElementById('resultArea').scrollIntoView({ behavior: 'smooth' });
+                } else if (response.status === 503) {
+                    alert("Servizio IA temporaneamente saturo (503). Riprova tra qualche secondo.");
                 } else {
                     alert(data.error || `Errore server (${response.status}). Riprova tra qualche secondo.`);
                 }
