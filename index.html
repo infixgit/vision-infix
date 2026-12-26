@@ -344,6 +344,94 @@
             finitura: ''
         };
 
+        const MAPPA_RAL_COLORI = {
+            '1003': '#f9a800', '1013': '#eae6ca', '1015': '#e6d6bc', '1021': '#f7b500',
+            '3000': '#af2b1e', '3003': '#961e23', '3005': '#5e2129', '3020': '#cc0605',
+            '5002': '#20214f', '5003': '#1d1e33', '5005': '#005387', '5010': '#0e294b',
+            '5013': '#1e243b', '6005': '#114232', '6009': '#27372b', '6011': '#587246',
+            '6021': '#89a194', '7001': '#8a9597', '7009': '#434b4d', '7012': '#575d5e',
+            '7015': '#4a4e54', '7016': '#293133', '7021': '#1f2421', '7022': '#4c4a44',
+            '7024': '#45494e', '7030': '#939185', '7035': '#c5c7c4', '7037': '#7a7b7a',
+            '7038': '#b2b4b0', '7040': '#9da1aa', '8001': '#9d6221', '8003': '#7e4b26',
+            '8011': '#59351f', '8014': '#4a3525', '8016': '#4c2f27', '8017': '#45322e',
+            '8019': '#3d3635', '8025': '#755c48', '9001': '#e9e0d2', '9002': '#d7d5cb',
+            '9003': '#f4f4f4', '9005': '#0a0a0a', '9006': '#a5a5a5', '9007': '#8f8f8c',
+            '9010': '#f1f0ea', '9016': '#f1f1f1'
+        };
+
+        const MAPPA_COLORI_PAROLE = [
+            { keys: ['verde fosforescente', 'fosforescente', 'verde fluo', 'verde neon', 'radioattivo'], hex: '#39ff14' },
+            { keys: ['giallo fluo', 'giallo neon', 'giallo fosforescente'], hex: '#eaff00' },
+            { keys: ['arancio fluo', 'arancio neon', 'arancio fosforescente'], hex: '#ff5f1f' },
+            { keys: ['rosa fluo', 'rosa neon', 'fucsia neon'], hex: '#ff1493' },
+            { keys: ['rosso cobalto', 'cobalto'], hex: '#0047ab' },
+            { keys: ['blu cobalto', 'blu elettrico', 'blu royal'], hex: '#1d4ed8' },
+            { keys: ['blu notte', 'blu scuro', 'navy'], hex: '#16243d' },
+            { keys: ['azzurro', 'celeste', 'carta da zucchero'], hex: '#5b8fb9' },
+            { keys: ['rosso', 'bordeaux', 'granata', 'amaranto'], hex: '#9b1c1c' },
+            { keys: ['verde oliva', 'oliva'], hex: '#556b2f' },
+            { keys: ['verde salvia', 'salvia'], hex: '#7c9082' },
+            { keys: ['verde muschio', 'muschio', 'verde bosco', 'verde'], hex: '#2e6f40' },
+            { keys: ['antracite', 'grigio scuro', 'ferromicaceo'], hex: '#2f353b' },
+            { keys: ['grigio perla', 'grigio chiaro', 'argento', 'alluminio'], hex: '#9ca3af' },
+            { keys: ['grigio verde', 'grigio'], hex: '#64748b' },
+            { keys: ['noce scuro', 'noce', 'mogano', 'castagno', 'rover', 'legno'], hex: '#6b4423' },
+            { keys: ['marrone', 'cioccolato', 'testa di moro', 'bronzo'], hex: '#4a3222' },
+            { keys: ['beige', 'champagne', 'avorio', 'crema', 'panna'], hex: '#e6dcc8' },
+            { keys: ['bianco massa', 'bianco ottico', 'bianco'], hex: '#f3f4f6' },
+            { keys: ['nero', 'ebano'], hex: '#111827' },
+            { keys: ['terracotta', 'cotto', 'rame'], hex: '#b4532a' },
+            { keys: ['oro', 'ottone'], hex: '#c59b27' }
+        ];
+
+        function risolviColoreFinitura(testoFinitura, hexBackend) {
+            const raw = String(testoFinitura || '').trim();
+            const lower = raw.toLowerCase();
+
+            const hexMatch = raw.match(/#([0-9a-f]{6}|[0-9a-f]{3})\b/i);
+            if (hexMatch) return hexMatch[0];
+
+            const ralMatch = lower.match(/\bral\s*[-_:]?\s*(\d{4})\b/);
+            if (ralMatch && MAPPA_RAL_COLORI[ralMatch[1]]) {
+                return MAPPA_RAL_COLORI[ralMatch[1]];
+            }
+
+            for (const entry of MAPPA_COLORI_PAROLE) {
+                if (entry.keys.some(k => lower.includes(k))) {
+                    return entry.hex;
+                }
+            }
+
+            if (typeof hexBackend === 'string' && /^#[0-9a-f]{3,6}$/i.test(hexBackend.trim())) {
+                return hexBackend.trim();
+            }
+
+            return '#2c5e3b';
+        }
+
+        function applicaColorePannello(hexColor) {
+            const panel = document.getElementById('mockupColorPanel');
+            const label = document.getElementById('mockupPanelText');
+            panel.style.background = hexColor;
+
+            const clean = hexColor.replace('#', '');
+            const full = clean.length === 3
+                ? clean.split('').map(c => c + c).join('')
+                : clean;
+            const r = parseInt(full.slice(0, 2), 16) || 0;
+            const g = parseInt(full.slice(2, 4), 16) || 0;
+            const b = parseInt(full.slice(4, 6), 16) || 0;
+            const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+
+            if (lum > 0.62) {
+                label.style.color = '#111111';
+                label.style.textShadow = '0 1px 2px rgba(255,255,255,0.85)';
+            } else {
+                label.style.color = '#ffffff';
+                label.style.textShadow = '0 1px 3px rgba(0,0,0,0.85)';
+            }
+        }
+
         const configuratoreDinamico = {
             serramenti: {
                 prodotti: [
@@ -653,7 +741,9 @@
                 .replace(/&/g, '&amp;')
                 .replace(/</g, '&lt;')
                 .replace(/>/g, '&gt;');
-            return escaped.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+            return escaped
+                .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\*([^*\n]+?)\*/g, '<strong>$1</strong>');
         }
 
         window.addEventListener('DOMContentLoaded', () => {
@@ -815,6 +905,7 @@
                 document.getElementById('mockupProductText').innerText = productText;
                 document.getElementById('mockupFinishText').innerText = `Finitura: ${finishText}`;
                 document.getElementById('mockupPanelText').innerText = finishText;
+                applicaColorePannello(risolviColoreFinitura(finishText, null));
                 ripristinaDopoSimulato();
 
                 const response = await fetch(`${RENDER_BACKEND_URL}/api/visual-generate`, {
@@ -843,8 +934,7 @@
                     document.getElementById('resultSubtitle').innerText = `Configurazione: ${macroText} / ${productText} | Finitura: ${finishText}`;
                     document.getElementById('technicalDossierText').innerHTML = formattaDossierSicuro(data.dossier);
                     
-                    const panel = document.getElementById('mockupColorPanel');
-                    panel.style.background = data.hexColor || '#2c5e3b';
+                    applicaColorePannello(risolviColoreFinitura(finishText, data.hexColor));
 
                     document.getElementById('resultArea').style.display = 'block';
                     document.getElementById('resultArea').scrollIntoView({ behavior: 'smooth' });
