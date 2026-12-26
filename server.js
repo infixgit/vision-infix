@@ -9,7 +9,7 @@ app.use(express.json({ limit: '30mb' }));
 const PORT = process.env.PORT || 3000;
 const otpStore = new Map();
 
-const GEMINI_MODELS = (process.env.GEMINI_MODELS || 'gemini-2.5-flash,gemini-2.0-flash')
+const GEMINI_MODELS = (process.env.GEMINI_MODELS || 'gemini-3.5-flash-lite')
   .split(',')
   .map((m) => m.trim())
   .filter(Boolean);
@@ -115,7 +115,7 @@ function callGeminiSingleRequest(apiKey, model, promptText, imageBase64, mimeTyp
   });
 }
 
-// Retry breve per modello + fallback rapido sul modello successivo
+// Retry breve per modello + fallback rapido sul modello successivo (anche su 404)
 async function callGeminiMultimodal(apiKey, promptText, imageBase64, mimeType) {
   let lastError;
 
@@ -127,9 +127,15 @@ async function callGeminiMultimodal(apiKey, promptText, imageBase64, mimeType) {
         lastError = err;
         const status = err?.statusCode;
         const isTransient = status === 503 || status === 429 || status === 504;
+        const isMissingModel = status === 404;
 
-        if (!isTransient) {
+        if (!isTransient && !isMissingModel) {
           throw err;
+        }
+
+        if (isMissingModel) {
+          console.warn(`Modello ${model} non disponibile (404), provo il prossimo fallback...`);
+          break;
         }
 
         if (attempt === 0) {
