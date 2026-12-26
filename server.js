@@ -4,17 +4,25 @@ const https = require('https');
 
 const app = express();
 app.use(cors());
-app.use(express.json({ limit: '30mb' })); // Aumentato il limite per evitare blocchi con foto pesanti
+app.use(express.json({ limit: '30mb' }));
 
 const PORT = process.env.PORT || 3000;
 const otpStore = new Map();
+
+const GEMINI_MODELS = (process.env.GEMINI_MODELS || 'gemini-2.5-flash,gemini-2.0-flash')
+  .split(',')
+  .map((m) => m.trim())
+  .filter(Boolean);
 
 function generateOtp() {
   return Math.floor(100000 + Math.random() * 900000).toString();
 }
 
-// Funzione helper con retry automatico per gestire i sovraccarichi temporanei di Google (503)
-function callGeminiMultimodal(apiKey, promptText, imageBase64, mimeType, retries = 3, delay = 2000) {
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function callGeminiSingleRequest(apiKey, model, promptText, imageBase64, mimeType, timeoutMs = 18000) {
   return new Promise((resolve, reject) => {
     const payload = JSON.stringify({
       contents: [
@@ -38,7 +46,7 @@ function callGeminiMultimodal(apiKey, promptText, imageBase64, mimeType, retries
 
     const options = {
       hostname: 'generativelanguage.googleapis.com',
-      path: `/v1beta/models/gemini-3.8-flash:generateContent?key=${apiKey}`,
+      path: `/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -46,44 +54,96 @@ function callGeminiMultimodal(apiKey, promptText, imageBase64, mimeType, retries
       }
     };
 
+    let settled = false;
     const req = https.request(options, (res) => {
       let body = '';
       res.on('data', (chunk) => (body += chunk));
-      res.on('end', async () => {
-        try {
-          // Se Google risponde 503 (sovraccarico temporaneo), riprova in automatico
-          if (res.statusCode === 503 && retries > 0) {
-            console.warn(`Gemini occupato (503). Nuovo tentativo tra ${delay}ms... (${retries} tentativi rimasti)`);
-            await new Promise(r => setTimeout(r, delay));
-            try {
-              const resRetry = await callGeminiMultimodal(apiKey, promptText, imageBase64, mimeType, retries - 1, delay * 2);
-              return resolve(resRetry);
-            } catch (errRetry) {
-              return reject(errRetry);
-            }
-          }
+      res.on('end', () => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
 
+        if (res.statusCode === 503 || res.statusCode === 429) {
+          const err = new Error(`Gemini occupato (${res.statusCode}) su ${model}`);
+          err.statusCode = res.statusCode;
+          return reject(err);
+        }
+
+        try {
           const parsed = JSON.parse(body);
           if (res.statusCode >= 200 && res.statusCode < 300) {
             const text = parsed?.candidates?.[0]?.content?.parts?.[0]?.text;
             if (text) {
-              resolve(text.trim());
-            } else {
-              reject(new Error('Risposta vuota o bloccata dai filtri di sicurezza di Gemini: ' + body));
+              return resolve(text.trim());
             }
-          } else {
-            reject(new Error(`Errore API Gemini (${res.statusCode}): ${body}`));
+            const err = new Error('Risposta vuota o bloccata dai filtri di sicurezza di Gemini: ' + body);
+            err.statusCode = 502;
+            return reject(err);
           }
-        } catch (err) {
-          reject(new Error('Errore nel parsing della risposta JSON: ' + err.message));
+
+          const err = new Error(`Errore API Gemini (${res.statusCode}) su ${model}: ${body}`);
+          err.statusCode = res.statusCode;
+          return reject(err);
+        } catch (parseErr) {
+          const err = new Error('Errore nel parsing della risposta JSON: ' + parseErr.message);
+          err.statusCode = 502;
+          return reject(err);
         }
       });
     });
 
-    req.on('error', (err) => reject(new Error('Errore di connessione HTTPS con Google: ' + err.message)));
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      req.destroy();
+      const err = new Error(`Timeout Gemini (${timeoutMs}ms) su ${model}`);
+      err.statusCode = 504;
+      reject(err);
+    }, timeoutMs);
+
+    req.on('error', (netErr) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      const err = new Error('Errore di connessione HTTPS con Google: ' + netErr.message);
+      err.statusCode = 502;
+      reject(err);
+    });
+
     req.write(payload);
     req.end();
   });
+}
+
+// Retry breve per modello + fallback rapido sul modello successivo
+async function callGeminiMultimodal(apiKey, promptText, imageBase64, mimeType) {
+  let lastError;
+
+  for (const model of GEMINI_MODELS) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        return await callGeminiSingleRequest(apiKey, model, promptText, imageBase64, mimeType, 18000);
+      } catch (err) {
+        lastError = err;
+        const status = err?.statusCode;
+        const isTransient = status === 503 || status === 429 || status === 504;
+
+        if (!isTransient) {
+          throw err;
+        }
+
+        if (attempt === 0) {
+          const waitMs = 600;
+          console.warn(`Gemini ${model} (${status}). Nuovo tentativo tra ${waitMs}ms...`);
+          await sleep(waitMs);
+        } else {
+          console.warn(`Gemini ${model} ancora non disponibile (${status}), passo al fallback...`);
+        }
+      }
+    }
+  }
+
+  throw lastError || new Error('Servizio Gemini non disponibile.');
 }
 
 // ==========================================
@@ -139,9 +199,8 @@ app.post('/api/send-otp', (req, res) => {
     brevoRes.on('end', () => {
       if (brevoRes.statusCode >= 200 && brevoRes.statusCode < 300) {
         return res.json({ success: true, message: "OTP inviato con successo." });
-      } else {
-        return res.status(500).json({ error: "Errore durante l'invio dell'email via Brevo." });
       }
+      return res.status(500).json({ error: "Errore durante l'invio dell'email via Brevo." });
     });
   });
 
@@ -168,9 +227,8 @@ app.post('/api/verify-otp', (req, res) => {
   if (record.code === otp.trim()) {
     otpStore.delete(email.toLowerCase());
     return res.json({ success: true, message: "Verificato con successo!" });
-  } else {
-    return res.status(400).json({ error: "Codice OTP errato." });
   }
+  return res.status(400).json({ error: "Codice OTP errato." });
 });
 
 // ==========================================
@@ -205,12 +263,12 @@ DATI DI CONFIGURAZIONE:
 
 REGOLE DI ANALISI OBBLIGATORIE:
 1. **Esame visivo reale della foto ("Il Prima")**: Descrivi ESATTAMENTE ciò che vedi nella foto. Se il serramento o la porta nella foto è già nuovo, recente o in ottimo stato, DILLO CHIARAMENTE senza inventare finti difetti o usura; imposta l'analisi del "Dopo" come un upgrade estetico o cromatico (cambio tinta verso ${finish}). Se invece è vecchio, descrivine i difetti reali.
-2. **Valutazione critica e autonoma dei trabocchetti**: Se nella "Domanda aperta" l'utente scrive un'assurdità fisica o tecnica (es. montare una porta dentro una botte di vino piena, in una vasca idromassaggio, su pareti di nylon, ecc.), SMONTALA IMMEDIATAMENTE nella sezione della risposta specifica spiegando con tono autorevole perché è fisicamente impossibile.
+2. **Valutazione critica e autonoma dei trabocchetti**: Se nella "Domanda aperta" l'utente scrive un'assurdità fisica o tecnica (es. montare una porta dentro una botte di vino piena, in una vasca idromassaggio, su pareti di nylon, in un cimitero se fuori contesto, ecc.), SMONTALA IMMEDIATAMENTE nella sezione della risposta specifica spiegando con tono autorevole perché è fisicamente o normativamente non applicabile.
 3. **Calcolo Colore HEX**: All'inizio assoluto della tua risposta, inserisci una riga nel formato esatto [HEX: #xxxxxx] stimando un codice colore esadecimale che rappresenti visivamente la finitura richiesta "${finish}".
 4. **Precisione normativa fiscale italiana**:
-   - Per porte interne o oscuranti singoli: specifica che la sostituzione isolata è manutenzione ordinaria senza detrazione diretta, salvo inserimento in ristrutturazione straordinaria.
-   - Per serramenti esterni: cita Ecobonus / Bonus Ristrutturazioni subordinato alla trasmittanza termica.
-   - Per portoncini blindati/grate: cita il Bonus Sicurezza.
+  - Per porte interne o oscuranti singoli: specifica che la sostituzione isolata è manutenzione ordinaria senza detrazione diretta, salvo inserimento in ristrutturazione straordinaria.
+  - Per serramenti esterni: cita Ecobonus / Bonus Ristrutturazioni subordinato alla trasmittanza termica.
+  - Per portoncini blindati/grate: cita il Bonus Sicurezza.
 
 FORMATTAZIONE ESATTA DELL'OUTPUT:
 [HEX: #575d52]
@@ -245,8 +303,7 @@ Il presente dossier costituisce un'analisi preliminare di orientamento tecnico-c
       mimeType || 'image/jpeg'
     );
 
-    // Estrazione automatica del codice HEX generato dall'IA
-    let hexColor = '#2c5e3b'; // Default
+    let hexColor = '#2c5e3b';
     let cleanDossier = rawAiResponse;
 
     const hexMatch = rawAiResponse.match(/\[HEX:\s*(#[0-9a-fA-F]{6})\]/);
@@ -261,9 +318,15 @@ Il presente dossier costituisce un'analisi preliminare di orientamento tecnico-c
       hexColor: hexColor,
       message: "Dossier generato con successo tramite Vision AI."
     });
-
   } catch (error) {
     console.error("Errore critico endpoint /api/visual-generate:", error);
+    const status = error?.statusCode;
+    if (status === 503 || status === 429 || status === 504) {
+      return res.status(503).json({
+        success: false,
+        error: "Servizio IA temporaneamente saturo (503). Riprova tra qualche secondo."
+      });
+    }
     return res.status(500).json({
       success: false,
       error: `Errore AI: ${error.message}`
@@ -271,6 +334,7 @@ Il presente dossier costituisce un'analisi preliminare di orientamento tecnico-c
   }
 });
 
+app.get('/health', (req, res) => res.send('OK'));
 app.get('/healthz', (req, res) => res.send('OK'));
 
 app.listen(PORT, () => {
