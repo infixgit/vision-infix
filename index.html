@@ -43,6 +43,13 @@
         .form-group label { font-size: 13px; font-weight: 600; color: #2d3748; }
         .form-group select, .form-group input[type="file"], .form-group textarea, .form-group input[type="text"] { padding: 10px; border: 1px solid #cbd5e0; border-radius: 6px; font-size: 14px; background: #fff; color: #2d3748; box-sizing: border-box; width: 100%; font-family: inherit; }
 
+        .client-box { background: #f8fafc; border: 1px solid #cbd5e0; padding: 14px; border-radius: 8px; display: flex; flex-direction: column; gap: 10px; }
+        .client-box-title { font-size: 13px; font-weight: 700; color: #0f172a; margin: 0; }
+        .client-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+        .client-note { font-size: 11px; color: #475569; margin: 0; line-height: 1.35; }
+
+        .client-dossier-header { display: none; margin: 6px 0 10px 0; padding: 8px 12px; background: #f8fafc; border: 1px solid #cbd5e0; border-radius: 6px; font-size: 12px; color: #0f172a; line-height: 1.45; }
+
         button.btn-primary { background: #111; color: white; border: none; padding: 12px; border-radius: 6px; font-weight: bold; font-size: 15px; cursor: pointer; width: 100%; }
         button.btn-primary:hover { background: #333; }
 
@@ -77,14 +84,15 @@
             .card > :not(#resultArea) { display: none !important; }
             #resultArea { display: block !important; border: none; box-shadow: none; margin: 0; padding: 0; }
             #resultArea h3 { font-size: 1.05rem; margin-bottom: 4px; }
-            #resultSubtitle { font-size: 10px; margin: 0 0 8px 0; }
+            #resultSubtitle { font-size: 10px; margin: 0 0 6px 0; }
+            .client-dossier-header { font-size: 10px; padding: 6px 10px; margin: 4px 0 8px 0; }
             #actionButtonsContainer, .after-slot-controls, .after-slot-hint, .after-slot-status { display: none !important; }
-            .diagnostic-grid { gap: 10px; margin-top: 8px; break-inside: avoid; page-break-inside: avoid; }
+            .diagnostic-grid { gap: 10px; margin-top: 6px; break-inside: avoid; page-break-inside: avoid; }
             .diagnostic-photo { padding: 8px; min-width: 220px; }
-            .diagnostic-photo img, #afterCustomImage { height: 150px !important; }
-            #technicalDossierBox { margin-top: 10px !important; padding: 10px 12px !important; break-inside: auto; page-break-inside: auto; }
-            #technicalDossierBox h4 { font-size: 12px !important; margin-bottom: 5px !important; }
-            #technicalDossierText { font-size: 10.5px !important; line-height: 1.32 !important; }
+            .diagnostic-photo img, #afterCustomImage { height: 145px !important; }
+            #technicalDossierBox { margin-top: 8px !important; padding: 9px 11px !important; break-inside: auto; page-break-inside: auto; }
+            #technicalDossierBox h4 { font-size: 11.5px !important; margin-bottom: 4px !important; }
+            #technicalDossierText { font-size: 10px !important; line-height: 1.3 !important; }
         }
     </style>
 </head>
@@ -157,6 +165,27 @@
         </div>
 
         <form id="visualForm" class="form-section">
+            <div class="client-box">
+                <p class="client-box-title">👤 Intestazione Cliente (opzionale, per PDF intestato)</p>
+                <div class="client-grid">
+                    <div class="form-group" style="margin: 0;">
+                        <label for="clientNameInput">Nome e Cognome</label>
+                        <input type="text" id="clientNameInput" placeholder="Es. Mario Rossi">
+                    </div>
+                    <div class="form-group" style="margin: 0;">
+                        <label for="clientContactInput">Telefono o Email</label>
+                        <input type="text" id="clientContactInput" placeholder="Es. 333 0000000 / nome@email.it">
+                    </div>
+                    <div class="form-group" style="margin: 0;">
+                        <label for="clientSiteInput">Cantiere / Indirizzo</label>
+                        <input type="text" id="clientSiteInput" placeholder="Es. Via Roma 12, San Giovanni Ilarione">
+                    </div>
+                </div>
+                <p class="client-note">
+                    I dati inseriti compaiono solo sull'intestazione del dossier PDF stampato/salvato in locale. Trattamento per finalità di consulenza pre-visita (showroom Via Coltrini 15/b, San Giovanni Ilarione - VR).
+                </p>
+            </div>
+
             <div class="form-group">
                 <label for="photoInput">📷 1. Carica la foto dello stato attuale del cantiere</label>
                 <input type="file" id="photoInput" accept="image/*" required>
@@ -275,6 +304,7 @@
 
         <div id="resultArea" class="result-box">
             <h3 style="margin-top:0; color:#111; font-size: 1.3rem; text-align: center;">Dossier Tecnico Ufficiale Vision INFIX®</h3>
+            <div id="clientDossierHeader" class="client-dossier-header"></div>
             <p id="resultSubtitle" style="font-size: 12px; color: #666; font-weight: bold; text-align: center;"></p>
             
             <div class="diagnostic-grid">
@@ -442,6 +472,35 @@
             } else {
                 label.style.color = '#ffffff';
                 label.style.textShadow = '0 1px 3px rgba(0,0,0,0.85)';
+            }
+        }
+
+        function escapeHtml(text) {
+            return String(text || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function aggiornaIntestazioneClienteDossier() {
+            const box = document.getElementById('clientDossierHeader');
+            if (!box) return;
+            const name = document.getElementById('clientNameInput').value.trim();
+            const contact = document.getElementById('clientContactInput').value.trim();
+            const site = document.getElementById('clientSiteInput').value.trim();
+
+            const parts = [];
+            if (name) parts.push(`<strong>Cliente:</strong> ${escapeHtml(name)}`);
+            if (contact) parts.push(`<strong>Contatto:</strong> ${escapeHtml(contact)}`);
+            if (site) parts.push(`<strong>Cantiere:</strong> ${escapeHtml(site)}`);
+
+            if (parts.length === 0) {
+                box.innerHTML = '';
+                box.style.display = 'none';
+            } else {
+                box.innerHTML = parts.join(' &nbsp;|&nbsp; ');
+                box.style.display = 'block';
             }
         }
 
@@ -939,6 +998,7 @@
                 materiale: materialText,
                 finitura: finishText
             };
+            aggiornaIntestazioneClienteDossier();
 
             const submitBtn = document.getElementById('generateBtn');
             const startTime = Date.now();
@@ -1012,12 +1072,14 @@
         });
 
         function scaricaDossierPdf() {
+            aggiornaIntestazioneClienteDossier();
             window.print();
         }
 
         function resettaNuovaSimulazione() {
             document.getElementById('visualForm').reset();
             ultimaConfigurazioneDopo = { macro: '', prodotto: '', materiale: '', finitura: '' };
+            aggiornaIntestazioneClienteDossier();
             ripristinaDopoSimulato();
             document.getElementById('resultArea').style.display = 'none';
             window.scrollTo({ top: 0, behavior: 'smooth' });
