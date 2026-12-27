@@ -360,12 +360,12 @@
         };
 
         const MAPPA_COLORI_PAROLE = [
+            { keys: ['rosso cobalto', 'rosso carminio'], hex: '#9b111e' },
             { keys: ['verde fosforescente', 'fosforescente', 'verde fluo', 'verde neon', 'radioattivo'], hex: '#39ff14' },
             { keys: ['giallo fluo', 'giallo neon', 'giallo fosforescente'], hex: '#eaff00' },
             { keys: ['arancio fluo', 'arancio neon', 'arancio fosforescente'], hex: '#ff5f1f' },
             { keys: ['rosa fluo', 'rosa neon', 'fucsia neon'], hex: '#ff1493' },
-            { keys: ['rosso cobalto', 'cobalto'], hex: '#0047ab' },
-            { keys: ['blu cobalto', 'blu elettrico', 'blu royal'], hex: '#1d4ed8' },
+            { keys: ['blu cobalto', 'cobalto', 'blu elettrico', 'blu royal'], hex: '#0047ab' },
             { keys: ['blu notte', 'blu scuro', 'navy'], hex: '#16243d' },
             { keys: ['azzurro', 'celeste', 'carta da zucchero'], hex: '#5b8fb9' },
             { keys: ['rosso', 'bordeaux', 'granata', 'amaranto'], hex: '#9b1c1c' },
@@ -390,6 +390,10 @@
 
             const hexMatch = raw.match(/#([0-9a-f]{6}|[0-9a-f]{3})\b/i);
             if (hexMatch) return hexMatch[0];
+
+            if (lower.includes('cobalto') && lower.includes('rosso')) {
+                return '#9b111e';
+            }
 
             const ralMatch = lower.match(/\bral\s*[-_:]?\s*(\d{4})\b/);
             if (ralMatch && MAPPA_RAL_COLORI[ralMatch[1]]) {
