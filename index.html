@@ -70,14 +70,21 @@
         .after-slot-status { margin-top: 4px; font-size: 11px; font-weight: 600; color: #1b5e20; min-height: 14px; }
 
         @media print {
+            @page { size: A4 portrait; margin: 10mm; }
             * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
             body { background: #fff; margin: 0; padding: 0; max-width: none; }
             .card { box-shadow: none; border: none; padding: 0; }
             .card > :not(#resultArea) { display: none !important; }
             #resultArea { display: block !important; border: none; box-shadow: none; margin: 0; padding: 0; }
+            #resultArea h3 { font-size: 1.05rem; margin-bottom: 4px; }
+            #resultSubtitle { font-size: 10px; margin: 0 0 8px 0; }
             #actionButtonsContainer, .after-slot-controls, .after-slot-hint, .after-slot-status { display: none !important; }
-            #technicalDossierBox { break-inside: avoid; }
-            .diagnostic-photo { break-inside: avoid; }
+            .diagnostic-grid { gap: 10px; margin-top: 8px; break-inside: avoid; page-break-inside: avoid; }
+            .diagnostic-photo { padding: 8px; min-width: 220px; }
+            .diagnostic-photo img, #afterCustomImage { height: 150px !important; }
+            #technicalDossierBox { margin-top: 10px !important; padding: 10px 12px !important; break-inside: auto; page-break-inside: auto; }
+            #technicalDossierBox h4 { font-size: 12px !important; margin-bottom: 5px !important; }
+            #technicalDossierText { font-size: 10.5px !important; line-height: 1.32 !important; }
         }
     </style>
 </head>
@@ -651,10 +658,23 @@
 
         function costruisciPromptGeminiEsterno() {
             const cfg = ultimaConfigurazioneDopo;
+            const macro = (cfg.macro || '').toLowerCase();
             const prodotto = cfg.prodotto || document.getElementById('mockupProductText').innerText || 'elemento di facciata';
             const finitura = cfg.finitura || document.getElementById('finishInput').value.trim() || 'finitura richiesta';
             const materiale = cfg.materiale ? ` (${cfg.materiale})` : '';
-            return `Modifica solo l'elemento interessato (${prodotto}${materiale}) nella foto allegata applicando la finitura "${finitura}". Mantieni identici facciata, intonaco, luci, ombre, contorni, proporzioni e sfondo. Non aggiungere oggetti o scritte.`;
+
+            let istruzioneElemento = `sostituisci l'elemento interno al foro con ${prodotto}${materiale} in finitura "${finitura}"`;
+            if (macro.includes('portoncini') || prodotto.toLowerCase().includes('blindat')) {
+                istruzioneElemento = `sostituisci la porta con un portoncino/blindato (${prodotto}${materiale}) in finitura "${finitura}", con anta, mostrine e ferramenta/defender coerenti`;
+            } else if (macro.includes('serramenti')) {
+                istruzioneElemento = `sostituisci il serramento con ${prodotto}${materiale} in finitura "${finitura}", mantenendo la partizione e la vetratura coerenti con la scelta`;
+            } else if (macro.includes('garage')) {
+                istruzioneElemento = `sostituisci la chiusura del box con ${prodotto}${materiale} in finitura "${finitura}"`;
+            } else if (macro.includes('oscuranti')) {
+                istruzioneElemento = `aggiorna solo l'oscurante con ${prodotto}${materiale} in finitura "${finitura}"`;
+            }
+
+            return `Nella foto allegata ${istruzioneElemento}. Mantieni identici i contorni esterni del vano, la muratura, l'intonaco, il pavimento, le luci, le ombre e lo sfondo. Non aggiungere scritte o oggetti extra.`;
         }
 
         async function copiaTestoSicuro(testo) {
