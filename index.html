@@ -64,6 +64,7 @@
         .after-slot-controls { margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
         .after-slot-btn { background: #0d47a1; color: #fff; border: none; padding: 6px 10px; border-radius: 5px; font-size: 11px; font-weight: bold; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
         .after-slot-btn.gemini { background: #1a73e8; }
+        .after-slot-btn.paste { background: #0f766e; }
         .after-slot-btn.secondary { background: #64748b; }
         .after-slot-hint { margin-top: 6px; font-size: 11px; color: #475569; line-height: 1.35; }
         .after-slot-status { margin-top: 4px; font-size: 11px; font-weight: 600; color: #1b5e20; min-height: 14px; }
@@ -296,13 +297,14 @@
 
                     <div class="after-slot-controls">
                         <button type="button" class="after-slot-btn gemini" onclick="apriGeminiConPrompt()">✨ Copia prompt + Gemini</button>
+                        <button type="button" class="after-slot-btn paste" onclick="incollaDopoDiretto()">📋 Incolla "Dopo"</button>
                         <button type="button" class="after-slot-btn" onclick="document.getElementById('afterImageInput').click()">📁 Carica "Dopo"</button>
                         <button type="button" class="after-slot-btn secondary" onclick="ripristinaDopoSimulato()">↩️ Ripristina</button>
                     </div>
                     <div id="afterSlotStatus" class="after-slot-status"></div>
                     <div class="after-slot-hint">
                         1) Usa <strong>Copia prompt + Gemini</strong> (allega la foto del <em>Prima</em> su Gemini).<br>
-                        2) Torna qui e incolla con <strong>Ctrl+V</strong> o usa <strong>Carica "Dopo"</strong> per scaricare il PDF.<br>
+                        2) Torna qui e clicca <strong>Incolla "Dopo"</strong> (o <strong>Ctrl+V</strong>) oppure usa <strong>Carica "Dopo"</strong>.<br>
                         Anteprima orientativa: rilievo e campionatura in showroom (San Giovanni Ilarione, Via Coltrini 15/b).
                     </div>
                 </div>
@@ -679,8 +681,8 @@
             const copiato = await copiaTestoSicuro(promptText);
             const statusEl = document.getElementById('afterSlotStatus');
             statusEl.innerText = copiato
-                ? 'Prompt copiato negli appunti: allega la foto del Prima su Gemini, poi torna qui e fai Ctrl+V.'
-                : 'Aperto Gemini: copia manualmente la finitura richiesta e poi incolla qui con Ctrl+V.';
+                ? 'Prompt copiato negli appunti: allega la foto del Prima su Gemini, poi torna qui e clicca Incolla "Dopo".'
+                : 'Aperto Gemini: copia manualmente la finitura richiesta e poi clicca Incolla "Dopo".';
             window.open(GEMINI_WEB_URL, '_blank', 'noopener,noreferrer');
         }
 
@@ -706,6 +708,29 @@
             statusEl.innerText = '';
         }
 
+        async function incollaDopoDiretto() {
+            const statusEl = document.getElementById('afterSlotStatus');
+            if (!navigator.clipboard || !navigator.clipboard.read) {
+                statusEl.innerText = 'Usa Ctrl+V sulla pagina oppure Carica "Dopo".';
+                return;
+            }
+            try {
+                const items = await navigator.clipboard.read();
+                for (const item of items) {
+                    const mime = item.types.find(t => t.startsWith('image/'));
+                    if (!mime) continue;
+                    const blob = await item.getType(mime);
+                    const file = new File([blob], 'dopo-clipboard.png', { type: mime });
+                    const { dataUrl } = await comprimiImmagineBase64(file, 1280, 0.85);
+                    applicaImmagineDopo(dataUrl, 'incollata da appunti');
+                    return;
+                }
+                statusEl.innerText = 'Negli appunti non c\'è un\'immagine: usa "Copia immagine" su Gemini.';
+            } catch (_) {
+                statusEl.innerText = 'Accesso appunti bloccato: clicca qui e premi Ctrl+V.';
+            }
+        }
+
         async function gestisciUploadDopo(event) {
             const file = event.target.files && event.target.files[0];
             if (!file) return;
@@ -717,9 +742,14 @@
             }
         }
 
-        window.addEventListener('paste', async (event) => {
+        function isResultAreaVisible() {
             const resultArea = document.getElementById('resultArea');
-            if (!resultArea || resultArea.style.display === 'none') return;
+            if (!resultArea) return false;
+            return window.getComputedStyle(resultArea).display !== 'none';
+        }
+
+        window.addEventListener('paste', async (event) => {
+            if (!isResultAreaVisible()) return;
             const items = event.clipboardData && event.clipboardData.items;
             if (!items) return;
             for (const item of items) {
