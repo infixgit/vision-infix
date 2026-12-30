@@ -4,14 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Vision INFIX® - Consulenza Avanzata & Dossier Tecnico Comparativo</title>
-    
+
     <link rel="icon" href="bussola-infix-marchio-figurativo-momento di intervenire.jpg">
     <meta name="theme-color" content="#111111">
 
     <style>
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 800px; margin: 20px auto; padding: 15px; background: #f4f4f9; color: #333; box-sizing: border-box; }
         .card { background: white; padding: 25px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); display: flex; flex-direction: column; width: 100%; box-sizing: border-box; }
-        
+
         .header { text-align: center; margin-bottom: 18px; border-bottom: 2px solid #e9ecef; padding-bottom: 15px; }
         .logo { max-width: 90px; height: auto; margin-bottom: 8px; border-radius: 6px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
         .header h2 { margin: 3px 0; font-size: 1.5rem; color: #111; }
@@ -22,7 +22,7 @@
         #free-trial-box { background: #e8f5e9; border: 1px solid #c8e6c9; padding: 14px; border-radius: 8px; margin-top: 10px; font-size: 13px; color: #2e7d32; text-align: center; box-sizing: border-box; width: 100%; }
         #free-trial-box input[type="email"] { padding: 10px; border: 1px solid #a5d6a7; border-radius: 6px; width: 100%; font-size: 13px; margin-bottom: 8px; box-sizing: border-box; background: #fff; }
         #free-trial-box input[type="number"], #free-trial-box input[type="text"] { padding: 6px 8px; border: 1px solid #a5d6a7; border-radius: 6px; font-size: 12px; box-sizing: border-box; text-align: center; background: #fff; }
-        
+
         .btn-green { background: #2e7d32; color: white; border: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; cursor: pointer; margin-top: 10px; font-size: 13px; width: 100%; transition: background 0.2s; }
         .btn-green:hover { background: #1b5e20; }
 
@@ -57,11 +57,11 @@
         .stripe-packs-box h4 { margin: 0 0 6px 0; color: #f57f17; font-size: 14px; }
 
         .result-box { margin-top: 20px; display: none; background: #fff; border: 1px solid #cbd5e0; padding: 20px; border-radius: 8px; text-align: left; box-sizing: border-box; width: 100%; }
-        
+
         .diagnostic-grid { display: flex; gap: 15px; margin-top: 15px; flex-wrap: wrap; justify-content: center; }
         .diagnostic-photo { flex: 1; min-width: 280px; text-align: center; background: #f8f9fa; padding: 12px; border-radius: 6px; border: 1px solid #e9ecef; box-sizing: border-box; }
         .diagnostic-photo img { width: 100%; height: 210px; object-fit: contain; background: #fff; border-radius: 5px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
-        
+
         .mockup-after-box { width: 100%; height: 210px; background: #111; color: #fff; border-radius: 5px; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 15px; box-sizing: border-box; position: relative; box-shadow: 0 2px 8px rgba(0,0,0,0.2); text-align: center; overflow: hidden; cursor: pointer; }
         .mockup-after-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.35; filter: saturate(1.2); }
         .mockup-content { position: relative; z-index: 2; width: 100%; display: flex; flex-direction: column; align-items: center; }
@@ -103,7 +103,7 @@
             <img src="bussola-infix-marchio-figurativo-momento di intervenire.jpg" alt="Logo INFIX" class="logo">
             <h2>Vision INFIX®</h2>
             <p>Configuratore Avanzato & Dossier Tecnico Prima vs Dopo</p>
-            
+
             <div class="welcome-note">
                 👋 <strong>Benvenuto in Vision INFIX®!</strong><br>
                 Carica la foto del cantiere, seleziona i dettagli mirati e genera il dossier professionale con analisi comparativa.
@@ -111,20 +111,20 @@
 
             <div id="free-trial-box">
                 <div style="font-weight: bold; margin-bottom: 8px; font-size: 14px; color: #1b5e20;">🎁 PROVA GRATUITA 2 CONSULENZE PROFESSIONALI</div>
-                
+
                 <div id="step-email-container" style="display: flex; flex-direction: column; gap: 8px; align-items: center; width: 100%;">
                     <input type="email" id="trial-email-input" placeholder="Inserisci la tua email...">
-                    
+
                     <div style="font-size: 12px; color: #333; display: flex; align-items: center; gap: 6px;">
                         <span>Antispam: quanto fa 3 + 4?</span>
                         <input type="number" id="captcha-input" placeholder="?">
                     </div>
-                    
+
                     <div style="font-size: 12px; color: #444; display: flex; align-items: center; gap: 6px; text-align: left; width: 100%;">
                         <input type="checkbox" id="privacy-checkbox" style="cursor: pointer; width: 14px; height: 14px;">
                         <label for="privacy-checkbox" style="cursor: pointer; margin: 0;">Accetto l'informativa sulla privacy.</label>
                     </div>
-                    
+
                     <button id="send-otp-btn" class="btn-green" onclick="richiediCodiceOtp()">Invia Codice OTP ✉️</button>
                 </div>
 
@@ -205,7 +205,7 @@
                     <option value="altro_macro">Altro / Progetto Personalizzato</option>
                 </select>
             </div>
-            
+
             <div class="form-group" id="customMacroContainer" style="display: none;">
                 <label for="customMacroInput">✏️ Specifica Macro-Categoria personalizzata</label>
                 <input type="text" id="customMacroInput" placeholder="Es. Facciata continua, Veranda speciale...">
@@ -306,7 +306,7 @@
             <h3 style="margin-top:0; color:#111; font-size: 1.3rem; text-align: center;">Dossier Tecnico Ufficiale Vision INFIX®</h3>
             <div id="clientDossierHeader" class="client-dossier-header"></div>
             <p id="resultSubtitle" style="font-size: 12px; color: #666; font-weight: bold; text-align: center;"></p>
-            
+
             <div class="diagnostic-grid">
                 <div class="diagnostic-photo">
                     <h4 style="margin: 0 0 8px 0; font-size: 13px; color: #111;">Stato Attuale (Il Prima)</h4>
@@ -353,8 +353,8 @@
             </div>
 
             <div id="actionButtonsContainer" style="margin-top: 20px; border-top: 1px solid #e9ecef; padding-top: 15px; display: flex; gap: 10px; flex-wrap: wrap;">
-                <button onclick="scaricaDossierPdf()" style="background: #28a745; color: white; border: none; padding: 12px 20px; border-radius: 6px; font-weight: bold; font-size: 14px; cursor: pointer; flex: 1;">📥 Scarica Dossier in PDF Ufficiale</button>
-                <button onclick="resettaNuovaSimulazione()" style="background: #6c757d; color: white; border: none; padding: 12px 20px; border-radius: 6px; font-weight: bold; cursor: pointer; flex: 1;">🔄 Nuova Consulenza</button>
+                <button type="button" onclick="scaricaDossierPdf()" style="background: #28a745; color: white; border: none; padding: 12px 20px; border-radius: 6px; font-weight: bold; font-size: 14px; cursor: pointer; flex: 1;">📥 Scarica Dossier in PDF Ufficiale</button>
+                <button type="button" onclick="resettaNuovaSimulazione()" style="background: #6c757d; color: white; border: none; padding: 12px 20px; border-radius: 6px; font-weight: bold; cursor: pointer; flex: 1;">🔄 Nuova Consulenza</button>
             </div>
         </div>
     </div>
@@ -366,14 +366,14 @@
             <input type="email" id="login-email" placeholder="nome@email.com" style="width: 100%; padding: 8px; margin: 5px 0 12px 0; border: 1px solid #cbd5e0; border-radius: 5px; box-sizing: border-box;" />
             <label style="font-size: 12px; font-weight: bold; color: #444;">Password</label>
             <input type="password" id="login-password" placeholder="La tua password" style="width: 100%; padding: 8px; margin: 5px 0 15px 0; border: 1px solid #cbd5e0; border-radius: 5px; box-sizing: border-box;" />
-            <button onclick="eseguiLoginPassword()" style="background: #111; color: #fff; padding: 10px; border: none; border-radius: 5px; width: 100%; cursor: pointer; font-weight: bold; font-size: 14px;">Accedi</button>
-            <button onclick="chiudiLoginModal()" style="background: #e2e8f0; color: #333; padding: 8px; border: none; border-radius: 5px; width: 100%; margin-top: 8px; cursor: pointer; font-weight: 600;">Annulla</button>
+            <button type="button" onclick="eseguiLoginPassword()" style="background: #111; color: #fff; padding: 10px; border: none; border-radius: 5px; width: 100%; cursor: pointer; font-weight: bold; font-size: 14px;">Accedi</button>
+            <button type="button" onclick="chiudiLoginModal()" style="background: #e2e8f0; color: #333; padding: 8px; border: none; border-radius: 5px; width: 100%; margin-top: 8px; cursor: pointer; font-weight: 600;">Annulla</button>
             <p id="login-msg" style="font-size: 12px; margin-top: 10px; text-align: center; font-weight: bold;"></p>
         </div>
     </div>
 
     <script>
-        const RENDER_BACKEND_URL = 'https://vision-infix.onrender.com';
+        const RENDER_BACKEND_URL = 'https://vision-infix-staging.onrender.com';
         const GEMINI_WEB_URL = 'https://gemini.google.com/app';
         let currentOtpEmail = '';
         let ultimaConfigurazioneDopo = {
@@ -983,7 +983,7 @@
             const glassText = (glassSelectEl.value === 'altro_vetro' || glassSelectEl.value === 'personalizzato')
                 ? (document.getElementById('customGlassInput').value.trim() || "Specifica Personalizzata")
                 : glassSelectEl.value;
-            
+
             const isSerramenti = macroSelectEl.value === 'serramenti' || macroSelectEl.value === 'ristrutturazione_completa' || macroSelectEl.value === 'altro_macro';
             const subframeText = isSerramenti ? document.getElementById('subframeSelect').value : "Non applicabile";
             const shutterBoxText = isSerramenti ? document.getElementById('shutterBoxSelect').value : "Non applicabile";
@@ -1010,7 +1010,7 @@
             }, 1000);
 
             const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 60000);
+            const timeoutId = setTimeout(() => controller.abort(), 90000);
 
             try {
                 const { dataUrl, base64, mimeType } = await comprimiImmagineBase64(file);
@@ -1019,25 +1019,31 @@
                 document.getElementById('mockupProductText').innerText = productText;
                 document.getElementById('mockupFinishText').innerText = `Finitura: ${finishText}`;
                 document.getElementById('mockupPanelText').innerText = finishText;
-                applicaColorePannello(risolviColoreFinitura(finishText, null));
+                const hexResolved = risolviColoreFinitura(finishText, null);
+                applicaColorePannello(hexResolved);
                 ripristinaDopoSimulato();
+
+                const payloadBase = {
+                    category: `${macroText} -> ${productText}`,
+                    macroCategory: macroSelectEl.value,
+                    product: productText,
+                    finish: finishText,
+                    material: materialText,
+                    glass: glassText,
+                    subframe: subframeText,
+                    shutterBox: shutterBoxText,
+                    openQuestion: openQuestionText,
+                    userPrompt: customRequest,
+                    hexColor: hexResolved,
+                    imageBase64: base64,
+                    mimeType
+                };
 
                 const response = await fetch(`${RENDER_BACKEND_URL}/api/visual-generate`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     signal: controller.signal,
-                    body: JSON.stringify({
-                        category: `${macroText} -> ${productText}`,
-                        finish: finishText,
-                        material: materialText,
-                        glass: glassText,
-                        subframe: subframeText,
-                        shutterBox: shutterBoxText,
-                        openQuestion: openQuestionText,
-                        userPrompt: customRequest,
-                        imageBase64: base64,
-                        mimeType
-                    })
+                    body: JSON.stringify(payloadBase)
                 });
 
                 const rawText = await response.text();
@@ -1045,13 +1051,43 @@
                 try { data = JSON.parse(rawText); } catch (_) {}
 
                 if (response.ok && data.success) {
+                    const finalHex = risolviColoreFinitura(finishText, data.hexColor);
                     document.getElementById('resultSubtitle').innerText = `Configurazione: ${macroText} / ${productText} | Finitura: ${finishText}`;
                     document.getElementById('technicalDossierText').innerHTML = formattaDossierSicuro(data.dossier);
-                    
-                    applicaColorePannello(risolviColoreFinitura(finishText, data.hexColor));
+                    applicaColorePannello(finalHex);
 
                     document.getElementById('resultArea').style.display = 'block';
                     document.getElementById('resultArea').scrollIntoView({ behavior: 'smooth' });
+
+                    const statusEl = document.getElementById('afterSlotStatus');
+                    if (statusEl) statusEl.innerText = 'Generazione immagine "Dopo" con IA in corso...';
+
+                    try {
+                        const imgResponse = await fetch(`${RENDER_BACKEND_URL}/api/visual-image`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            signal: controller.signal,
+                            body: JSON.stringify({
+                                ...payloadBase,
+                                hexColor: finalHex,
+                                prompt: costruisciPromptGeminiEsterno()
+                            })
+                        });
+                        const imgData = await imgResponse.json().catch(() => ({}));
+                        const afterSrc = imgData.dataUrl || (imgData.imageBase64
+                            ? `data:${imgData.mimeType || 'image/jpeg'};base64,${imgData.imageBase64}`
+                            : '');
+
+                        if (imgResponse.ok && afterSrc && imgData.source !== 'preset') {
+                            applicaImmagineDopo(afterSrc, imgData.model || 'Gemini Image');
+                        } else if (statusEl) {
+                            statusEl.innerText = 'Render AI non disponibile: puoi usare Copia prompt + Gemini o Carica "Dopo".';
+                        }
+                    } catch (_) {
+                        if (statusEl) {
+                            statusEl.innerText = 'Timeout/errore su /api/visual-image: resta disponibile il rientro manuale.';
+                        }
+                    }
                 } else if (response.status === 503) {
                     alert("Servizio IA temporaneamente saturo (503). Riprova tra qualche secondo.");
                 } else {
@@ -1059,7 +1095,7 @@
                 }
             } catch (err) {
                 if (err.name === 'AbortError') {
-                    alert("Tempo massimo superato (60s): il server ha impiegato troppo a rispondere.");
+                    alert("Tempo massimo superato (90s): il server ha impiegato troppo a rispondere.");
                 } else {
                     alert("Impossibile contattare il server (controlla stato Live su Render o CORS).");
                 }
