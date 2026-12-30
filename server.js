@@ -14,6 +14,15 @@ const GEMINI_MODELS = (process.env.GEMINI_MODELS || 'gemini-3.5-flash-lite')
   .map((m) => m.trim())
   .filter(Boolean);
 
+const GEMINI_IMAGE_MODELS = (
+  process.env.GEMINI_IMAGE_MODELS ||
+  process.env.GEMINI_MODELS ||
+  'gemini-2.5-flash-image'
+)
+  .split(',')
+  .map((m) => m.trim())
+  .filter(Boolean);
+
 function generateOtp() {
   return Math.floor(100000 + Math.random() * 900000).toString();
 }
@@ -24,20 +33,19 @@ function sleep(ms) {
 
 function callGeminiSingleRequest(apiKey, model, promptText, imageBase64, mimeType, timeoutMs = 18000) {
   return new Promise((resolve, reject) => {
-    const payload = JSON.stringify({
-      contents: [
-        {
-          parts: [
-            {
-              inline_data: {
-                mime_type: mimeType || 'image/jpeg',
-                data: imageBase64
-              }
-            },
-            { text: promptText }
-          ]
+    const parts = [];
+    if (imageBase64) {
+      parts.push({
+        inline_data: {
+          mime_type: mimeType || 'image/jpeg',
+          data: imageBase64
         }
-      ],
+      });
+    }
+    parts.push({ text: promptText });
+
+    const payload = JSON.stringify({
+      contents: [{ parts }],
       generationConfig: {
         temperature: 0.4,
         maxOutputTokens: 2048
@@ -152,6 +160,144 @@ async function callGeminiMultimodal(apiKey, promptText, imageBase64, mimeType) {
   throw lastError || new Error('Servizio Gemini non disponibile.');
 }
 
+function callGeminiImageSingleRequest(apiKey, model, promptText, imageBase64, mimeType, timeoutMs = 45000) {
+  return new Promise((resolve, reject) => {
+    const parts = [];
+    if (imageBase64) {
+      parts.push({
+        inline_data: {
+          mime_type: mimeType || 'image/jpeg',
+          data: imageBase64
+        }
+      });
+    }
+    parts.push({ text: promptText });
+
+    const payload = JSON.stringify({
+      contents: [{ parts }],
+      generationConfig: {
+        responseModalities: ['TEXT', 'IMAGE'],
+        temperature: 0.4
+      }
+    });
+
+    const options = {
+      hostname: 'generativelanguage.googleapis.com',
+      path: `/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Content-Length': Buffer.byteLength(payload)
+      }
+    };
+
+    let settled = false;
+    const req = https.request(options, (res) => {
+      let body = '';
+      res.on('data', (chunk) => (body += chunk));
+      res.on('end', () => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+
+        if (res.statusCode === 503 || res.statusCode === 429) {
+          const err = new Error(`Gemini Image occupato (${res.statusCode}) su ${model}`);
+          err.statusCode = res.statusCode;
+          return reject(err);
+        }
+
+        try {
+          const parsed = JSON.parse(body);
+          if (res.statusCode >= 200 && res.statusCode < 300) {
+            const respParts = parsed?.candidates?.[0]?.content?.parts || [];
+            const imgPart = respParts.find((p) => p.inlineData || p.inline_data);
+            const inline = imgPart?.inlineData || imgPart?.inline_data;
+            const textPart = respParts.find((p) => typeof p.text === 'string')?.text || '';
+
+            if (inline?.data) {
+              return resolve({
+                model,
+                imageBase64: inline.data,
+                mimeType: inline.mimeType || inline.mime_type || 'image/png',
+                text: textPart.trim()
+              });
+            }
+
+            const err = new Error('Nessuna immagine restituita da Gemini: ' + body);
+            err.statusCode = 502;
+            return reject(err);
+          }
+
+          const err = new Error(`Errore API Gemini Image (${res.statusCode}) su ${model}: ${body}`);
+          err.statusCode = res.statusCode;
+          return reject(err);
+        } catch (parseErr) {
+          const err = new Error('Errore nel parsing JSON immagine: ' + parseErr.message);
+          err.statusCode = 502;
+          return reject(err);
+        }
+      });
+    });
+
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      req.destroy();
+      const err = new Error(`Timeout Gemini Image (${timeoutMs}ms) su ${model}`);
+      err.statusCode = 504;
+      reject(err);
+    }, timeoutMs);
+
+    req.on('error', (netErr) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      const err = new Error('Errore di connessione HTTPS con Google: ' + netErr.message);
+      err.statusCode = 502;
+      reject(err);
+    });
+
+    req.write(payload);
+    req.end();
+  });
+}
+
+async function callGeminiImageEdit(apiKey, promptText, imageBase64, mimeType) {
+  let lastError;
+
+  for (const model of GEMINI_IMAGE_MODELS) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        return await callGeminiImageSingleRequest(apiKey, model, promptText, imageBase64, mimeType, 45000);
+      } catch (err) {
+        lastError = err;
+        const status = err?.statusCode;
+        const isTransient = status === 503 || status === 429 || status === 504;
+        const isMissingModel = status === 404;
+
+        if (!isTransient && !isMissingModel) {
+          throw err;
+        }
+
+        if (isMissingModel) {
+          console.warn(`Modello immagine ${model} non disponibile (404), provo il prossimo fallback...`);
+          break;
+        }
+
+        if (attempt === 0) {
+          const waitMs = 800;
+          console.warn(`Gemini Image ${model} (${status}). Nuovo tentativo tra ${waitMs}ms...`);
+          await sleep(waitMs);
+        } else {
+          console.warn(`Gemini Image ${model} ancora non disponibile (${status}), passo al fallback...`);
+        }
+      }
+    }
+  }
+
+  throw lastError || new Error('Servizio immagini Gemini non disponibile.');
+}
+
 // ==========================================
 // 1. ENDPOINT: INVIO OTP (via Brevo)
 // ==========================================
@@ -159,12 +305,12 @@ app.post('/api/send-otp', (req, res) => {
   const { email } = req.body;
 
   if (!email || !email.includes('@')) {
-    return res.status(400).json({ error: "Indirizzo email non valido." });
+    return res.status(400).json({ error: 'Indirizzo email non valido.' });
   }
 
   const apiKey = process.env.BREVO_API_KEY;
   if (!apiKey) {
-    return res.status(500).json({ error: "API Key Brevo mancante su Render." });
+    return res.status(500).json({ error: 'API Key Brevo mancante su Render.' });
   }
 
   const otpCode = generateOtp();
@@ -192,7 +338,7 @@ app.post('/api/send-otp', (req, res) => {
     path: '/v3/smtp/email',
     method: 'POST',
     headers: {
-      'accept': 'application/json',
+      accept: 'application/json',
       'api-key': apiKey,
       'content-type': 'application/json',
       'content-length': Buffer.byteLength(data)
@@ -204,14 +350,14 @@ app.post('/api/send-otp', (req, res) => {
     brevoRes.on('data', (chunk) => (body += chunk));
     brevoRes.on('end', () => {
       if (brevoRes.statusCode >= 200 && brevoRes.statusCode < 300) {
-        return res.json({ success: true, message: "OTP inviato con successo." });
+        return res.json({ success: true, message: 'OTP inviato con successo.' });
       }
       return res.status(500).json({ error: "Errore durante l'invio dell'email via Brevo." });
     });
   });
 
   brevoReq.on('error', () => {
-    return res.status(500).json({ error: "Errore interno del server." });
+    return res.status(500).json({ error: 'Errore interno del server.' });
   });
 
   brevoReq.write(data);
@@ -223,18 +369,18 @@ app.post('/api/send-otp', (req, res) => {
 // ==========================================
 app.post('/api/verify-otp', (req, res) => {
   const { email, otp } = req.body;
-  if (!email || !otp) return res.status(400).json({ error: "Dati mancanti." });
+  if (!email || !otp) return res.status(400).json({ error: 'Dati mancanti.' });
 
   const record = otpStore.get(email.toLowerCase());
   if (!record || Date.now() > record.expiresAt) {
-    return res.status(400).json({ error: "Codice OTP errato o scaduto." });
+    return res.status(400).json({ error: 'Codice OTP errato o scaduto.' });
   }
 
   if (record.code === otp.trim()) {
     otpStore.delete(email.toLowerCase());
-    return res.json({ success: true, message: "Verificato con successo!" });
+    return res.json({ success: true, message: 'Verificato con successo!' });
   }
-  return res.status(400).json({ error: "Codice OTP errato." });
+  return res.status(400).json({ error: 'Codice OTP errato.' });
 });
 
 // ==========================================
@@ -242,10 +388,21 @@ app.post('/api/verify-otp', (req, res) => {
 // ==========================================
 app.post('/api/visual-generate', async (req, res) => {
   try {
-    const { category, finish, material, glass, subframe, shutterBox, userPrompt, openQuestion, imageBase64, mimeType } = req.body;
+    const {
+      category,
+      finish,
+      material,
+      glass,
+      subframe,
+      shutterBox,
+      userPrompt,
+      openQuestion,
+      imageBase64,
+      mimeType
+    } = req.body;
 
     if (!imageBase64) {
-      return res.status(400).json({ error: "Nessuna immagine fornita." });
+      return res.status(400).json({ error: 'Nessuna immagine fornita.' });
     }
 
     const geminiKey = process.env.GEMINI_API_KEY;
@@ -322,15 +479,15 @@ Il presente dossier costituisce un'analisi preliminare di orientamento tecnico-c
       success: true,
       dossier: cleanDossier,
       hexColor: hexColor,
-      message: "Dossier generato con successo tramite Vision AI."
+      message: 'Dossier generato con successo tramite Vision AI.'
     });
   } catch (error) {
-    console.error("Errore critico endpoint /api/visual-generate:", error);
+    console.error('Errore critico endpoint /api/visual-generate:', error);
     const status = error?.statusCode;
     if (status === 503 || status === 429 || status === 504) {
       return res.status(503).json({
         success: false,
-        error: "Servizio IA temporaneamente saturo (503). Riprova tra qualche secondo."
+        error: 'Servizio IA temporaneamente saturo (503). Riprova tra qualche secondo.'
       });
     }
     return res.status(500).json({
@@ -340,6 +497,76 @@ Il presente dossier costituisce un'analisi preliminare di orientamento tecnico-c
   }
 });
 
+// ==========================================
+// 4. ENDPOINT: GENERAZIONE / MODIFICA IMMAGINE ("DOPO")
+// ==========================================
+app.post('/api/visual-image', async (req, res) => {
+  try {
+    const {
+      category,
+      finish,
+      material,
+      glass,
+      subframe,
+      shutterBox,
+      userPrompt,
+      openQuestion,
+      imageBase64,
+      mimeType,
+      hexColor
+    } = req.body;
+
+    const geminiKey = process.env.GEMINI_API_KEY;
+    if (!geminiKey) {
+      return res.status(500).json({ error: "GEMINI_API_KEY mancante nelle variabili d'ambiente di Render." });
+    }
+
+    const editPrompt = `
+Genera o modifica in modo fotorealistico l'immagine per mostrare il risultato "DOPO" l'intervento Vision INFIX®.
+Se è presente una foto originale, mantieni invariati prospettiva, illuminazione ambientale, muri circostanti, controtelaio/cassonetto (salvo diversa indicazione) e proporzioni del vano.
+Parametri configurati:
+- Tipologia: ${category || 'serramento'}
+- Materiale / Struttura: ${material || 'non specificato'}
+- Vetro / Pannello: ${glass || 'non specificato'}
+- Posa / Controtelaio: ${subframe || 'non applicabile'}
+- Cassonetto: ${shutterBox || 'non applicabile'}
+- Finitura estetica: ${finish || 'standard'}${hexColor ? ` (riferimento colore ${hexColor})` : ''}
+- Richiesta specifica: ${openQuestion || 'nessuna'}
+- Note di cantiere: ${userPrompt || 'nessuna'}
+`.trim();
+
+    const result = await callGeminiImageEdit(
+      geminiKey,
+      editPrompt,
+      imageBase64 || null,
+      mimeType || 'image/jpeg'
+    );
+
+    return res.json({
+      success: true,
+      model: result.model,
+      mimeType: result.mimeType,
+      imageBase64: result.imageBase64,
+      dataUrl: `data:${result.mimeType};base64,${result.imageBase64}`,
+      caption: result.text
+    });
+  } catch (error) {
+    console.error('Errore critico endpoint /api/visual-image:', error);
+    const status = error?.statusCode;
+    if (status === 503 || status === 429 || status === 504) {
+      return res.status(503).json({
+        success: false,
+        error: 'Servizio immagini IA temporaneamente saturo (503). Riprova tra qualche secondo.'
+      });
+    }
+    return res.status(500).json({
+      success: false,
+      error: `Errore AI Immagini: ${error.message}`
+    });
+  }
+});
+
+app.get('/', (req, res) => res.json({ status: 'OK', service: 'vision-infix-staging' }));
 app.get('/health', (req, res) => res.send('OK'));
 app.get('/healthz', (req, res) => res.send('OK'));
 
