@@ -894,8 +894,9 @@
 
         function formattaDossierSicuro(testo) {
             const escaped = String(testo || '')
-                .replace(/\$U_w\$/g, 'Uw')
-                .replace(/\$g_\{tot\}\$/g, 'gtot')
+                .replace(/\(\s*\$?\s*U_?\{?w\}?\s*\$?\s*\)/gi, 'Uw')
+                .replace(/\$U_\{?w\}?\$/gi, 'Uw')
+                .replace(/\$g_\{tot\}\$/gi, 'gtot')
                 .replace(/\(\$U\$|\$U\$|\(U\)/g, 'Uw')
                 .replace(/&/g, '&amp;')
                 .replace(/</g, '&lt;')
