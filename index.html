@@ -722,10 +722,10 @@
             const hex = risolviColoreFinitura(finitura, null);
 
             return [
-                `Edit this single photo in place. Repaint ONLY the existing door surface to ${finitura} (${hex}).`,
-                'Keep one single full-size door in its exact original position.',
-                'Do NOT paste, duplicate, shrink, inset, or add a second door, picture-in-picture, thumbnail, frame, sticker, or object anywhere.',
-                'Keep the surrounding white wall, horizontal trim, lighting, and shadows unchanged.'
+                `Edit this single photo in place. Repaint ONLY the flat door leaf surface to ${finitura} (${hex}).`,
+                'Strictly preserve opening direction, hinge side, swing side, and mirror orientation: do NOT flip, mirror, or move the handle, lock, defender/block cylinder guard, or peephole.',
+                'Keep ALL existing hardware in its exact original size, shape, and coordinates; do NOT enlarge the peephole or add rings, cutouts, second doors, thumbnails, frames, stickers, or extra objects.',
+                'Keep walls, trim, radiator, lighting, and shadows identical to the original photo.'
             ].join(' ');
         }
 
@@ -844,6 +844,7 @@
             const escaped = String(testo || '')
                 .replace(/\$U_w\$/g, 'Uw')
                 .replace(/\$g_\{tot\}\$/g, 'gtot')
+                .replace(/\(\$U\$|\$U\$|\(U\)/g, 'Uw')
                 .replace(/&/g, '&amp;')
                 .replace(/</g, '&lt;')
                 .replace(/>/g, '&gt;');
