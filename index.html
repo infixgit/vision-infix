@@ -919,22 +919,28 @@
             document.getElementById('user-email-display').innerText = email;
             document.getElementById('visualForm').style.display = 'flex';
 
-            const emailLower = email.toLowerCase();
-            let displayCredits = credits;
-            if (emailLower === 'infix@outlook.it') { displayCredits = 'PRO Illimitato 🚀'; }
-            else if (emailLower === 'santino.simoncello@libero.it') { if (displayCredits === null || parseInt(displayCredits) > 50) displayCredits = '50'; }
-            else { if (displayCredits === null) displayCredits = '2'; }
+           const emailLower = email.toLowerCase();
+    let displayCredits = credits;
 
-            localStorage.setItem('infix_visual_user_email', email);
-            localStorage.setItem('infix_visual_credits', displayCredits);
-            document.getElementById('credits-counter-display').innerText = displayCredits;
+    if (emailLower === 'infix@outlook.it') {
+      displayCredits = 'PRO Illimitato 🚀';
+    } else if (emailLower === 'santino.simoncello@libero.it') {
+      displayCredits = '50';
+    } else if (displayCredits === null || displayCredits === undefined || displayCredits === '') {
+      displayCredits = '2';
+    }
 
-            if (emailLower !== 'infix@outlook.it' && parseInt(displayCredits) <= 0) {
-                document.getElementById('visualForm').style.display = 'none';
-                document.getElementById('stripePaywall').style.display = 'block';
-            } else {
-                document.getElementById('stripePaywall').style.display = 'none';
-            }
+    localStorage.setItem('infix_visual_user_email', email);
+    localStorage.setItem('infix_visual_credits', displayCredits);
+    document.getElementById('credits-counter-display').innerText = displayCredits;
+
+    const numericCredits = parseInt(displayCredits, 10);
+    if (emailLower !== 'infix@outlook.it' && !Number.isNaN(numericCredits) && numericCredits <= 0) {
+      document.getElementById('visualForm').style.display = 'none';
+      document.getElementById('stripePaywall').style.display = 'block';
+    } else {
+      document.getElementById('stripePaywall').style.display = 'none';
+    }
         }
 
         async function richiediCodiceOtp() {
