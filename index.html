@@ -718,27 +718,14 @@
 
         function costruisciPromptGeminiEsterno() {
             const cfg = ultimaConfigurazioneDopo;
-            const macro = (cfg.macro || '').toLowerCase();
-            const prodotto = cfg.prodotto || document.getElementById('mockupProductText').innerText || 'target element';
             const finitura = cfg.finitura || document.getElementById('finishInput').value.trim() || 'requested finish';
-            const materiale = cfg.materiale || '';
             const hex = risolviColoreFinitura(finitura, null);
 
-            let targetScope = 'the target fixture and its immediate frame';
-            if (macro.includes('serramenti')) {
-                targetScope = 'only the window sashes, frame, and perimeter trim';
-            } else if (macro.includes('portoncini') || prodotto.toLowerCase().includes('blindat')) {
-                targetScope = 'only the door leaf, frame, and architrave/trim';
-            } else if (macro.includes('garage')) {
-                targetScope = 'only the garage door panels and frame';
-            } else if (macro.includes('oscuranti')) {
-                targetScope = 'only the shading/shutter element';
-            }
-
             return [
-                `Strict photo edit. Change ONLY ${targetScope} (${prodotto}${materiale ? `, ${materiale}` : ''}) to finish "${finitura}" (${hex}).`,
-                'Do NOT alter anything else: keep walls, wall color, plaster, baseboards, tiles, floors, furniture, radiators, glass, outdoor view, camera angle, lighting, exposure, and shadows identical to the original photo.',
-                'Do NOT add textures (no stone, brick, cladding, extra bars, or watermarks).'
+                `Edit this single photo in place. Repaint ONLY the existing door surface to ${finitura} (${hex}).`,
+                'Keep one single full-size door in its exact original position.',
+                'Do NOT paste, duplicate, shrink, inset, or add a second door, picture-in-picture, thumbnail, frame, sticker, or object anywhere.',
+                'Keep the surrounding white wall, horizontal trim, lighting, and shadows unchanged.'
             ].join(' ');
         }
 
