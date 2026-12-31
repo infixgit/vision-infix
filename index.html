@@ -1178,9 +1178,22 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        function avviaCheckout(planKey) {
-            window.location.href = "https://buy.stripe.com/INFIX_LINK";
-        }
+       function avviaCheckout(planKey) {
+  const paymentLinks = {
+    pack_1: "https://buy.stripe.com/test_eVq4gBbhQ7RS2ud5M2cbC00",
+    pack_2: "https://buy.stripe.com/test_eVqbJ30Dcgoo6KtcaqcbC01",
+    pack_3: "https://buy.stripe.com/test_28EfZjbhQ6NOb0JcaqcbC02",
+    pro_unlimited: "https://buy.stripe.com/test_fZudRbdpY4FG4Cl5M2cbC03"
+  };
+
+  const targetUrl = paymentLinks[planKey];
+  if (!targetUrl) {
+    alert("Pacchetto di pagamento non riconosciuto.");
+    return;
+  }
+
+  window.location.href = targetUrl;
+}
 
         function eseguiLogout() { localStorage.clear(); location.reload(); }
     </script>
