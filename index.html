@@ -1112,6 +1112,20 @@
 
                     document.getElementById('resultArea').style.display = 'block';
                     document.getElementById('resultArea').scrollIntoView({ behavior: 'smooth' });
+                    const currentEmail = (localStorage.getItem('infix_visual_user_email') || '').toLowerCase();
+    const currentCreditsRaw = localStorage.getItem('infix_visual_credits') || '';
+    const currentNumeric = parseInt(currentCreditsRaw, 10);
+
+    if (currentEmail !== 'infix@outlook.it' && !Number.isNaN(currentNumeric)) {
+      const nextCredits = Math.max(0, currentNumeric - 1);
+      localStorage.setItem('infix_visual_credits', String(nextCredits));
+      document.getElementById('credits-counter-display').innerText = String(nextCredits);
+
+      if (nextCredits <= 0) {
+        document.getElementById('visualForm').style.display = 'none';
+        document.getElementById('stripePaywall').style.display = 'block';
+      }
+    }
 
                     const statusEl = document.getElementById('afterSlotStatus');
                     if (statusEl) statusEl.innerText = 'Generazione immagine "Dopo" con IA in corso...';
