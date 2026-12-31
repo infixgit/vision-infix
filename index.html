@@ -1016,7 +1016,7 @@
                 applicaColorePannello(hexResolved);
                 ripristinaDopoSimulato();
 
-                const payloadBase = {
+                const payloadDossier = {
                     category: `${macroText} -> ${productText}`,
                     macroCategory: macroSelectEl.value,
                     product: productText,
@@ -1036,7 +1036,7 @@
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     signal: controller.signal,
-                    body: JSON.stringify(payloadBase)
+                    body: JSON.stringify(payloadDossier)
                 });
 
                 const rawText = await response.text();
@@ -1061,8 +1061,17 @@
                             headers: { 'Content-Type': 'application/json' },
                             signal: controller.signal,
                             body: JSON.stringify({
-                                ...payloadBase,
+                                category: `${macroText} -> ${productText}`,
+                                macroCategory: macroSelectEl.value,
+                                product: productText,
+                                finish: finishText,
+                                material: materialText,
+                                glass: glassText,
+                                subframe: subframeText,
+                                shutterBox: shutterBoxText,
                                 hexColor: finalHex,
+                                imageBase64: base64,
+                                mimeType,
                                 prompt: costruisciPromptGeminiEsterno()
                             })
                         });
