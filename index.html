@@ -4,14 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Vision INFIX® - Consulenza Avanzata & Dossier Tecnico Comparativo</title>
-    
+
     <link rel="icon" href="bussola-infix-marchio-figurativo-momento di intervenire.jpg">
     <meta name="theme-color" content="#111111">
 
     <style>
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 800px; margin: 20px auto; padding: 15px; background: #f4f4f9; color: #333; box-sizing: border-box; }
         .card { background: white; padding: 25px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); display: flex; flex-direction: column; width: 100%; box-sizing: border-box; }
-        
+
         .header { text-align: center; margin-bottom: 18px; border-bottom: 2px solid #e9ecef; padding-bottom: 15px; }
         .logo { max-width: 90px; height: auto; margin-bottom: 8px; border-radius: 6px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
         .header h2 { margin: 3px 0; font-size: 1.5rem; color: #111; }
@@ -22,7 +22,7 @@
         #free-trial-box { background: #e8f5e9; border: 1px solid #c8e6c9; padding: 14px; border-radius: 8px; margin-top: 10px; font-size: 13px; color: #2e7d32; text-align: center; box-sizing: border-box; width: 100%; }
         #free-trial-box input[type="email"] { padding: 10px; border: 1px solid #a5d6a7; border-radius: 6px; width: 100%; font-size: 13px; margin-bottom: 8px; box-sizing: border-box; background: #fff; }
         #free-trial-box input[type="number"], #free-trial-box input[type="text"] { padding: 6px 8px; border: 1px solid #a5d6a7; border-radius: 6px; font-size: 12px; box-sizing: border-box; text-align: center; background: #fff; }
-        
+
         .btn-green { background: #2e7d32; color: white; border: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; cursor: pointer; margin-top: 10px; font-size: 13px; width: 100%; transition: background 0.2s; }
         .btn-green:hover { background: #1b5e20; }
 
@@ -57,11 +57,11 @@
         .stripe-packs-box h4 { margin: 0 0 6px 0; color: #f57f17; font-size: 14px; }
 
         .result-box { margin-top: 20px; display: none; background: #fff; border: 1px solid #cbd5e0; padding: 20px; border-radius: 8px; text-align: left; box-sizing: border-box; width: 100%; }
-        
+
         .diagnostic-grid { display: flex; gap: 15px; margin-top: 15px; flex-wrap: wrap; justify-content: center; }
         .diagnostic-photo { flex: 1; min-width: 280px; text-align: center; background: #f8f9fa; padding: 12px; border-radius: 6px; border: 1px solid #e9ecef; box-sizing: border-box; }
         .diagnostic-photo img { width: 100%; height: 210px; object-fit: contain; background: #fff; border-radius: 5px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
-        
+
         .mockup-after-box { width: 100%; height: 210px; background: #111; color: #fff; border-radius: 5px; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 15px; box-sizing: border-box; position: relative; box-shadow: 0 2px 8px rgba(0,0,0,0.2); text-align: center; overflow: hidden; cursor: pointer; }
         .mockup-after-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.35; filter: saturate(1.2); }
         .mockup-content { position: relative; z-index: 2; width: 100%; display: flex; flex-direction: column; align-items: center; }
@@ -86,11 +86,11 @@
             #resultArea h3 { font-size: 1.05rem; margin-bottom: 4px; }
             #resultSubtitle { font-size: 10px; margin: 0 0 6px 0; }
             .client-dossier-header { font-size: 10px; padding: 6px 10px; margin: 4px 0 8px 0; }
-            #actionButtonsContainer, .after-slot-controls, .after-slot-hint, .after-slot-status { display: none !important; }
+            #actionButtonsContainer, .after-slot-controls, .after-slot-hint, .after-slot-status, details { display: none !important; }
             .diagnostic-grid { gap: 10px; margin-top: 6px; break-inside: avoid; page-break-inside: avoid; }
             .diagnostic-photo { padding: 8px; min-width: 220px; }
             .diagnostic-photo img, #afterCustomImage { height: 145px !important; }
-            #technicalDossierBox { margin-top: 8px !important; padding: 9px 11px !important; break-inside: auto; page-break-inside: auto; }
+            #technicalDossierBox { margin-top: 8px !important; padding: 9px 11px !important; background: #f0f4f8 !important; border-left: 4px solid #0056b3 !important; break-inside: auto; page-break-inside: auto; }
             #technicalDossierBox h4 { font-size: 11.5px !important; margin-bottom: 4px !important; }
             #technicalDossierText { font-size: 10px !important; line-height: 1.3 !important; }
         }
@@ -102,8 +102,8 @@
         <div class="header">
             <img src="bussola-infix-marchio-figurativo-momento di intervenire.jpg" alt="Logo INFIX" class="logo">
             <h2>Vision INFIX®</h2>
-            <p>Configuratore Avanzato & Dossier Tecnico Prima vs Dopo</p>
-            
+            <p>Configuratore Avanzato & Dossier Tecnico Comparativo</p>
+
             <div class="welcome-note">
                 👋 <strong>Benvenuto in Vision INFIX®!</strong><br>
                 Carica la foto del cantiere, seleziona i dettagli mirati e genera il dossier professionale con analisi comparativa.
@@ -111,20 +111,20 @@
 
             <div id="free-trial-box">
                 <div style="font-weight: bold; margin-bottom: 8px; font-size: 14px; color: #1b5e20;">🎁 PROVA GRATUITA 2 CONSULENZE PROFESSIONALI</div>
-                
+
                 <div id="step-email-container" style="display: flex; flex-direction: column; gap: 8px; align-items: center; width: 100%;">
                     <input type="email" id="trial-email-input" placeholder="Inserisci la tua email...">
-                    
+
                     <div style="font-size: 12px; color: #333; display: flex; align-items: center; gap: 6px;">
                         <span>Antispam: quanto fa 3 + 4?</span>
                         <input type="number" id="captcha-input" placeholder="?">
                     </div>
-                    
+
                     <div style="font-size: 12px; color: #444; display: flex; align-items: center; gap: 6px; text-align: left; width: 100%;">
                         <input type="checkbox" id="privacy-checkbox" style="cursor: pointer; width: 14px; height: 14px;">
                         <label for="privacy-checkbox" style="cursor: pointer; margin: 0;">Accetto l'informativa sulla privacy.</label>
                     </div>
-                    
+
                     <button id="send-otp-btn" class="btn-green" onclick="richiediCodiceOtp()">Invia Codice OTP ✉️</button>
                 </div>
 
@@ -205,7 +205,7 @@
                     <option value="altro_macro">Altro / Progetto Personalizzato</option>
                 </select>
             </div>
-            
+
             <div class="form-group" id="customMacroContainer" style="display: none;">
                 <label for="customMacroInput">✏️ Specifica Macro-Categoria personalizzata</label>
                 <input type="text" id="customMacroInput" placeholder="Es. Facciata continua, Veranda speciale...">
@@ -306,7 +306,7 @@
             <h3 style="margin-top:0; color:#111; font-size: 1.3rem; text-align: center;">Dossier Tecnico Ufficiale Vision INFIX®</h3>
             <div id="clientDossierHeader" class="client-dossier-header"></div>
             <p id="resultSubtitle" style="font-size: 12px; color: #666; font-weight: bold; text-align: center;"></p>
-            
+
             <div class="diagnostic-grid">
                 <div class="diagnostic-photo">
                     <h4 style="margin: 0 0 8px 0; font-size: 13px; color: #111;">Stato Attuale (Il Prima)</h4>
@@ -319,7 +319,7 @@
                     <div id="mockupAfterContainer" class="mockup-after-box" onclick="document.getElementById('afterImageInput').click()" title="Clicca per caricare il Dopo oppure premi Ctrl+V per incollare">
                         <img id="mockupAfterBg" class="mockup-after-bg" alt="Anteprima Cantiere">
                         <div class="mockup-content">
-                            <div class="mockup-badge">Slot Gemini / Rientro "Dopo"</div>
+                            <div class="mockup-badge">Anteprima IA "Dopo"</div>
                             <div id="mockupColorPanel" class="mockup-color-panel">
                                 <span id="mockupPanelText" style="font-size: 11px; font-weight: bold; text-shadow: 0 1px 3px rgba(0,0,0,0.8); color: #fff;">Tinta Applicata</span>
                             </div>
@@ -332,18 +332,19 @@
 
                     <input type="file" id="afterImageInput" accept="image/*" style="display: none;" onchange="gestisciUploadDopo(event)">
 
-                    <div class="after-slot-controls">
-                        <button type="button" class="after-slot-btn gemini" onclick="apriGeminiConPrompt()">✨ Copia prompt + Gemini</button>
-                        <button type="button" class="after-slot-btn paste" onclick="incollaDopoDiretto()">📋 Incolla "Dopo"</button>
-                        <button type="button" class="after-slot-btn" onclick="document.getElementById('afterImageInput').click()">📁 Carica "Dopo"</button>
-                        <button type="button" class="after-slot-btn secondary" onclick="ripristinaDopoSimulato()">↩️ Ripristina</button>
-                    </div>
                     <div id="afterSlotStatus" class="after-slot-status"></div>
                     <div class="after-slot-hint">
-                        1) Usa <strong>Copia prompt + Gemini</strong> (allega la foto del <em>Prima</em> su Gemini).<br>
-                        2) Torna qui e clicca <strong>Incolla "Dopo"</strong> (o <strong>Ctrl+V</strong>) oppure usa <strong>Carica "Dopo"</strong>.<br>
                         Anteprima orientativa: rilievo e campionatura in showroom (San Giovanni Ilarione, Via Coltrini 15/b).
                     </div>
+                    <details style="margin-top: 6px; font-size: 11px; color: #64748b;">
+                        <summary style="cursor: pointer; user-select: none;">Modifica o ricarica manualmente</summary>
+                        <div class="after-slot-controls">
+                            <button type="button" class="after-slot-btn gemini" onclick="apriGeminiConPrompt()">✨ Copia prompt + Gemini</button>
+                            <button type="button" class="after-slot-btn paste" onclick="incollaDopoDiretto()">📋 Incolla "Dopo"</button>
+                            <button type="button" class="after-slot-btn" onclick="document.getElementById('afterImageInput').click()">📁 Carica "Dopo"</button>
+                            <button type="button" class="after-slot-btn secondary" onclick="ripristinaDopoSimulato()">↩️ Ripristina</button>
+                        </div>
+                    </details>
                 </div>
             </div>
 
@@ -353,8 +354,8 @@
             </div>
 
             <div id="actionButtonsContainer" style="margin-top: 20px; border-top: 1px solid #e9ecef; padding-top: 15px; display: flex; gap: 10px; flex-wrap: wrap;">
-                <button onclick="scaricaDossierPdf()" style="background: #28a745; color: white; border: none; padding: 12px 20px; border-radius: 6px; font-weight: bold; font-size: 14px; cursor: pointer; flex: 1;">📥 Scarica Dossier in PDF Ufficiale</button>
-                <button onclick="resettaNuovaSimulazione()" style="background: #6c757d; color: white; border: none; padding: 12px 20px; border-radius: 6px; font-weight: bold; cursor: pointer; flex: 1;">🔄 Nuova Consulenza</button>
+                <button type="button" onclick="scaricaDossierPdf()" style="background: #28a745; color: white; border: none; padding: 12px 20px; border-radius: 6px; font-weight: bold; font-size: 14px; cursor: pointer; flex: 1;">📥 Scarica Dossier in PDF Ufficiale</button>
+                <button type="button" onclick="resettaNuovaSimulazione()" style="background: #6c757d; color: white; border: none; padding: 12px 20px; border-radius: 6px; font-weight: bold; cursor: pointer; flex: 1;">🔄 Nuova Consulenza</button>
             </div>
         </div>
     </div>
@@ -366,17 +367,18 @@
             <input type="email" id="login-email" placeholder="nome@email.com" style="width: 100%; padding: 8px; margin: 5px 0 12px 0; border: 1px solid #cbd5e0; border-radius: 5px; box-sizing: border-box;" />
             <label style="font-size: 12px; font-weight: bold; color: #444;">Password</label>
             <input type="password" id="login-password" placeholder="La tua password" style="width: 100%; padding: 8px; margin: 5px 0 15px 0; border: 1px solid #cbd5e0; border-radius: 5px; box-sizing: border-box;" />
-            <button onclick="eseguiLoginPassword()" style="background: #111; color: #fff; padding: 10px; border: none; border-radius: 5px; width: 100%; cursor: pointer; font-weight: bold; font-size: 14px;">Accedi</button>
-            <button onclick="chiudiLoginModal()" style="background: #e2e8f0; color: #333; padding: 8px; border: none; border-radius: 5px; width: 100%; margin-top: 8px; cursor: pointer; font-weight: 600;">Annulla</button>
+            <button type="button" onclick="eseguiLoginPassword()" style="background: #111; color: #fff; padding: 10px; border: none; border-radius: 5px; width: 100%; cursor: pointer; font-weight: bold; font-size: 14px;">Accedi</button>
+            <button type="button" onclick="chiudiLoginModal()" style="background: #e2e8f0; color: #333; padding: 8px; border: none; border-radius: 5px; width: 100%; margin-top: 8px; cursor: pointer; font-weight: 600;">Annulla</button>
             <p id="login-msg" style="font-size: 12px; margin-top: 10px; text-align: center; font-weight: bold;"></p>
         </div>
     </div>
 
     <script>
-        const RENDER_BACKEND_URL = 'https://vision-infix.onrender.com';
+        const RENDER_BACKEND_URL = 'https://vision-infix-staging.onrender.com';
         const GEMINI_WEB_URL = 'https://gemini.google.com/app';
         let currentOtpEmail = '';
         let ultimaConfigurazioneDopo = {
+            macroKey: '',
             macro: '',
             prodotto: '',
             materiale: '',
@@ -387,15 +389,15 @@
             '1003': '#f9a800', '1013': '#eae6ca', '1015': '#e6d6bc', '1021': '#f7b500',
             '3000': '#af2b1e', '3003': '#961e23', '3005': '#5e2129', '3020': '#cc0605',
             '5002': '#20214f', '5003': '#1d1e33', '5005': '#005387', '5010': '#0e294b',
-            '5013': '#1e243b', '6005': '#114232', '6009': '#27372b', '6011': '#587246',
-            '6021': '#89a194', '7001': '#8a9597', '7009': '#434b4d', '7012': '#575d5e',
-            '7015': '#4a4e54', '7016': '#293133', '7021': '#1f2421', '7022': '#4c4a44',
-            '7024': '#45494e', '7030': '#939185', '7035': '#c5c7c4', '7037': '#7a7b7a',
-            '7038': '#b2b4b0', '7040': '#9da1aa', '8001': '#9d6221', '8003': '#7e4b26',
-            '8011': '#59351f', '8014': '#4a3525', '8016': '#4c2f27', '8017': '#45322e',
-            '8019': '#3d3635', '8025': '#755c48', '9001': '#e9e0d2', '9002': '#d7d5cb',
-            '9003': '#f4f4f4', '9005': '#0a0a0a', '9006': '#a5a5a5', '9007': '#8f8f8c',
-            '9010': '#f1f0ea', '9016': '#f1f1f1'
+            '5012': '#3b83bd', '5013': '#1e243b', '6005': '#114232', '6009': '#27372b',
+            '6011': '#587246', '6021': '#89a194', '7001': '#8a9597', '7009': '#434b4d',
+            '7012': '#575d5e', '7015': '#4a4e54', '7016': '#293133', '7021': '#1f2421',
+            '7022': '#4c4a44', '7024': '#45494e', '7030': '#939185', '7035': '#c5c7c4',
+            '7037': '#7a7b7a', '7038': '#b2b4b0', '7040': '#9da1aa', '8001': '#9d6221',
+            '8003': '#7e4b26', '8011': '#59351f', '8014': '#4a3525', '8016': '#4c2f27',
+            '8017': '#45322e', '8019': '#3d3635', '8025': '#755c48', '9001': '#e9e0d2',
+            '9002': '#d7d5cb', '9003': '#f4f4f4', '9005': '#0a0a0a', '9006': '#a5a5a5',
+            '9007': '#8f8f8c', '9010': '#f1f0ea', '9016': '#f1f1f1'
         };
 
         const MAPPA_COLORI_PAROLE = [
@@ -717,23 +719,66 @@
 
         function costruisciPromptGeminiEsterno() {
             const cfg = ultimaConfigurazioneDopo;
-            const macro = (cfg.macro || '').toLowerCase();
-            const prodotto = cfg.prodotto || document.getElementById('mockupProductText').innerText || 'elemento di facciata';
-            const finitura = cfg.finitura || document.getElementById('finishInput').value.trim() || 'finitura richiesta';
-            const materiale = cfg.materiale ? ` (${cfg.materiale})` : '';
+            const finitura = cfg.finitura || document.getElementById('finishInput').value.trim() || 'requested finish';
+            const hex = risolviColoreFinitura(finitura, null);
+            const macroKey = String(cfg.macroKey || '').toLowerCase();
+            const textLower = `${cfg.macro || ''} ${cfg.prodotto || ''}`.toLowerCase();
 
-            let istruzioneElemento = `sostituisci l'elemento interno al foro con ${prodotto}${materiale} in finitura "${finitura}"`;
-            if (macro.includes('portoncini') || prodotto.toLowerCase().includes('blindat')) {
-                istruzioneElemento = `sostituisci la porta con un portoncino/blindato (${prodotto}${materiale}) in finitura "${finitura}", con anta, mostrine e ferramenta/defender coerenti`;
-            } else if (macro.includes('serramenti')) {
-                istruzioneElemento = `sostituisci il serramento con ${prodotto}${materiale} in finitura "${finitura}", mantenendo la partizione e la vetratura coerenti con la scelta`;
-            } else if (macro.includes('garage')) {
-                istruzioneElemento = `sostituisci la chiusura del box con ${prodotto}${materiale} in finitura "${finitura}"`;
-            } else if (macro.includes('oscuranti')) {
-                istruzioneElemento = `aggiorna solo l'oscurante con ${prodotto}${materiale} in finitura "${finitura}"`;
+            const commonGuard = 'Do NOT paste, duplicate, shrink, inset, or add thumbnails, frames, stickers, skylights, or extra objects.';
+
+            if (macroKey === 'garage' || /garage|basculante|sezionale|serranda/.test(textLower)) {
+                return [
+                    `Edit this single photo in place. Repaint BOTH the garage door panels AND its surrounding metal perimeter frame/trim to ${finitura} (${hex}).`,
+                    'Keep one single full-size garage door in its exact original position and geometry.',
+                    'Keep existing handles, locks, and keyholes in their exact original count, positions, and shapes without merging, removing, or adding hardware.',
+                    commonGuard,
+                    'Keep the surrounding concrete/plaster walls, ceiling, floor, lighting, and shadows unchanged.'
+                ].join(' ');
             }
 
-            return `Nella foto allegata ${istruzioneElemento}. Mantieni identici i contorni esterni del vano, la muratura, l'intonaco, il pavimento, le luci, le ombre e lo sfondo. Non aggiungere scritte o oggetti extra.`;
+            if (macroKey === 'oscuranti' || /persiana|scurone|tapparella|frangisole/.test(textLower)) {
+                return [
+                    `Edit this single photo in place. Repaint the slats/louvers/roller shutter AND its perimeter frame to ${finitura} (${hex}).`,
+                    'Preserve exact opening geometry, hinges, tracks, and mounting hardware without warping or duplicating elements.',
+                    commonGuard,
+                    'Keep surrounding facade plaster, window glass behind it, lighting, and shadows unchanged.'
+                ].join(' ');
+            }
+
+            if (macroKey === 'protezioni' || /grata|inferriata|zanzariera|protezion/.test(textLower)) {
+                return [
+                    `Edit this single photo in place. Repaint ONLY the security grille/bars/screen frame and anchors to ${finitura} (${hex}).`,
+                    'Preserve bar layout, locks, hinges, and exact mounting positions.',
+                    commonGuard,
+                    'Keep the opening behind it, wall plaster, lighting, and shadows unchanged.'
+                ].join(' ');
+            }
+
+            if (macroKey === 'ristrutturazione_completa') {
+                return [
+                    `Edit this single photo in place. Repaint the window/door frame, sash, and shutter box/trim to ${finitura} (${hex}).`,
+                    'Strictly preserve opening direction, hinge side, handle, lock, defender/block, peephole, and glass transparency.',
+                    commonGuard,
+                    'Keep surrounding masonry, interior/exterior context, lighting, and shadows unchanged.'
+                ].join(' ');
+            }
+
+            if (macroKey === 'altro_macro') {
+                return [
+                    `Edit this single photo in place. Apply the finish ${finitura} (${hex}) to the main configured element while keeping one single full-size subject in its exact original position.`,
+                    'Preserve existing hardware, orientation, and structural proportions.',
+                    commonGuard,
+                    'Keep surrounding walls, floor, lighting, and shadows unchanged.'
+                ].join(' ');
+            }
+
+            return [
+                `Edit this single photo in place. Repaint ONLY the flat door/frame surface to ${finitura} (${hex}).`,
+                'Strictly preserve opening direction, hinge side, swing side, and mirror orientation: do NOT flip, mirror, or move the handle, lock, defender/block cylinder guard, or peephole.',
+                'Keep ALL existing hardware in its exact original size, shape, and coordinates; do NOT enlarge the peephole or add rings, cutouts, or second doors.',
+                commonGuard,
+                'Keep walls, trim, radiator, lighting, and shadows identical to the original photo.'
+            ].join(' ');
         }
 
         async function copiaTestoSicuro(testo) {
@@ -760,8 +805,8 @@
             const copiato = await copiaTestoSicuro(promptText);
             const statusEl = document.getElementById('afterSlotStatus');
             statusEl.innerText = copiato
-                ? 'Prompt copiato negli appunti: allega la foto del Prima su Gemini, poi torna qui e clicca Incolla "Dopo".'
-                : 'Aperto Gemini: copia manualmente la finitura richiesta e poi clicca Incolla "Dopo".';
+                ? 'Prompt copiato negli appunti: allega la foto del Prima su Gemini, poi torna qui e incolla il "Dopo".'
+                : 'Aperto Gemini: copia manualmente la finitura richiesta e poi incolla il "Dopo".';
             window.open(GEMINI_WEB_URL, '_blank', 'noopener,noreferrer');
         }
 
@@ -849,8 +894,10 @@
 
         function formattaDossierSicuro(testo) {
             const escaped = String(testo || '')
-                .replace(/\$U_w\$/g, 'Uw')
-                .replace(/\$g_\{tot\}\$/g, 'gtot')
+                .replace(/\(\s*\$?\s*U_?\{?w\}?\s*\$?\s*\)/gi, 'Uw')
+                .replace(/\$U_\{?w\}?\$/gi, 'Uw')
+                .replace(/\$g_\{tot\}\$/gi, 'gtot')
+                .replace(/\(\$U\$|\$U\$|\(U\)/g, 'Uw')
                 .replace(/&/g, '&amp;')
                 .replace(/</g, '&lt;')
                 .replace(/>/g, '&gt;');
@@ -983,7 +1030,7 @@
             const glassText = (glassSelectEl.value === 'altro_vetro' || glassSelectEl.value === 'personalizzato')
                 ? (document.getElementById('customGlassInput').value.trim() || "Specifica Personalizzata")
                 : glassSelectEl.value;
-            
+
             const isSerramenti = macroSelectEl.value === 'serramenti' || macroSelectEl.value === 'ristrutturazione_completa' || macroSelectEl.value === 'altro_macro';
             const subframeText = isSerramenti ? document.getElementById('subframeSelect').value : "Non applicabile";
             const shutterBoxText = isSerramenti ? document.getElementById('shutterBoxSelect').value : "Non applicabile";
@@ -993,6 +1040,7 @@
             const customRequest = document.getElementById('customUserRequest').value.trim();
 
             ultimaConfigurazioneDopo = {
+                macroKey: macroSelectEl.value,
                 macro: macroText,
                 prodotto: productText,
                 materiale: materialText,
@@ -1010,7 +1058,7 @@
             }, 1000);
 
             const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 60000);
+            const timeoutId = setTimeout(() => controller.abort(), 90000);
 
             try {
                 const { dataUrl, base64, mimeType } = await comprimiImmagineBase64(file);
@@ -1019,25 +1067,31 @@
                 document.getElementById('mockupProductText').innerText = productText;
                 document.getElementById('mockupFinishText').innerText = `Finitura: ${finishText}`;
                 document.getElementById('mockupPanelText').innerText = finishText;
-                applicaColorePannello(risolviColoreFinitura(finishText, null));
+                const hexResolved = risolviColoreFinitura(finishText, null);
+                applicaColorePannello(hexResolved);
                 ripristinaDopoSimulato();
+
+                const payloadDossier = {
+                    category: `${macroText} -> ${productText}`,
+                    macroCategory: macroSelectEl.value,
+                    product: productText,
+                    finish: finishText,
+                    material: materialText,
+                    glass: glassText,
+                    subframe: subframeText,
+                    shutterBox: shutterBoxText,
+                    openQuestion: openQuestionText,
+                    userPrompt: customRequest,
+                    hexColor: hexResolved,
+                    imageBase64: base64,
+                    mimeType
+                };
 
                 const response = await fetch(`${RENDER_BACKEND_URL}/api/visual-generate`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     signal: controller.signal,
-                    body: JSON.stringify({
-                        category: `${macroText} -> ${productText}`,
-                        finish: finishText,
-                        material: materialText,
-                        glass: glassText,
-                        subframe: subframeText,
-                        shutterBox: shutterBoxText,
-                        openQuestion: openQuestionText,
-                        userPrompt: customRequest,
-                        imageBase64: base64,
-                        mimeType
-                    })
+                    body: JSON.stringify(payloadDossier)
                 });
 
                 const rawText = await response.text();
@@ -1045,13 +1099,52 @@
                 try { data = JSON.parse(rawText); } catch (_) {}
 
                 if (response.ok && data.success) {
+                    const finalHex = risolviColoreFinitura(finishText, data.hexColor);
                     document.getElementById('resultSubtitle').innerText = `Configurazione: ${macroText} / ${productText} | Finitura: ${finishText}`;
                     document.getElementById('technicalDossierText').innerHTML = formattaDossierSicuro(data.dossier);
-                    
-                    applicaColorePannello(risolviColoreFinitura(finishText, data.hexColor));
+                    applicaColorePannello(finalHex);
 
                     document.getElementById('resultArea').style.display = 'block';
                     document.getElementById('resultArea').scrollIntoView({ behavior: 'smooth' });
+
+                    const statusEl = document.getElementById('afterSlotStatus');
+                    if (statusEl) statusEl.innerText = 'Generazione immagine "Dopo" con IA in corso...';
+
+                    try {
+                        const imgResponse = await fetch(`${RENDER_BACKEND_URL}/api/visual-image`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            signal: controller.signal,
+                            body: JSON.stringify({
+                                category: `${macroText} -> ${productText}`,
+                                macroCategory: macroSelectEl.value,
+                                product: productText,
+                                finish: finishText,
+                                material: materialText,
+                                glass: glassText,
+                                subframe: subframeText,
+                                shutterBox: shutterBoxText,
+                                hexColor: finalHex,
+                                imageBase64: base64,
+                                mimeType,
+                                prompt: costruisciPromptGeminiEsterno()
+                            })
+                        });
+                        const imgData = await imgResponse.json().catch(() => ({}));
+                        const afterSrc = imgData.dataUrl || (imgData.imageBase64
+                            ? `data:${imgData.mimeType || 'image/jpeg'};base64,${imgData.imageBase64}`
+                            : '');
+
+                        if (imgResponse.ok && afterSrc) {
+                            applicaImmagineDopo(afterSrc, imgData.model || imgData.source || 'Gemini Image');
+                        } else if (statusEl) {
+                            statusEl.innerText = imgData.error || 'Render AI non disponibile: apri "Modifica o ricarica manualmente" per caricare il "Dopo".';
+                        }
+                    } catch (_) {
+                        if (statusEl) {
+                            statusEl.innerText = 'Timeout/errore su /api/visual-image: apri "Modifica o ricarica manualmente".';
+                        }
+                    }
                 } else if (response.status === 503) {
                     alert("Servizio IA temporaneamente saturo (503). Riprova tra qualche secondo.");
                 } else {
@@ -1059,7 +1152,7 @@
                 }
             } catch (err) {
                 if (err.name === 'AbortError') {
-                    alert("Tempo massimo superato (60s): il server ha impiegato troppo a rispondere.");
+                    alert("Tempo massimo superato (90s): il server ha impiegato troppo a rispondere.");
                 } else {
                     alert("Impossibile contattare il server (controlla stato Live su Render o CORS).");
                 }
@@ -1078,7 +1171,7 @@
 
         function resettaNuovaSimulazione() {
             document.getElementById('visualForm').reset();
-            ultimaConfigurazioneDopo = { macro: '', prodotto: '', materiale: '', finitura: '' };
+            ultimaConfigurazioneDopo = { macroKey: '', macro: '', prodotto: '', materiale: '', finitura: '' };
             aggiornaIntestazioneClienteDossier();
             ripristinaDopoSimulato();
             document.getElementById('resultArea').style.display = 'none';
