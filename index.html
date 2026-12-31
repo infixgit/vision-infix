@@ -86,7 +86,7 @@
             #resultArea h3 { font-size: 1.05rem; margin-bottom: 4px; }
             #resultSubtitle { font-size: 10px; margin: 0 0 6px 0; }
             .client-dossier-header { font-size: 10px; padding: 6px 10px; margin: 4px 0 8px 0; }
-            #actionButtonsContainer, .after-slot-controls, .after-slot-hint, .after-slot-status { display: none !important; }
+            #actionButtonsContainer, .after-slot-controls, .after-slot-hint, .after-slot-status, details { display: none !important; }
             .diagnostic-grid { gap: 10px; margin-top: 6px; break-inside: avoid; page-break-inside: avoid; }
             .diagnostic-photo { padding: 8px; min-width: 220px; }
             .diagnostic-photo img, #afterCustomImage { height: 145px !important; }
@@ -102,7 +102,7 @@
         <div class="header">
             <img src="bussola-infix-marchio-figurativo-momento di intervenire.jpg" alt="Logo INFIX" class="logo">
             <h2>Vision INFIX®</h2>
-            <p>Configuratore Avanzato & Dossier Tecnico Prima vs Dopo</p>
+            <p>Configuratore Avanzato & Dossier Tecnico Comparativo</p>
 
             <div class="welcome-note">
                 👋 <strong>Benvenuto in Vision INFIX®!</strong><br>
@@ -319,7 +319,7 @@
                     <div id="mockupAfterContainer" class="mockup-after-box" onclick="document.getElementById('afterImageInput').click()" title="Clicca per caricare il Dopo oppure premi Ctrl+V per incollare">
                         <img id="mockupAfterBg" class="mockup-after-bg" alt="Anteprima Cantiere">
                         <div class="mockup-content">
-                            <div class="mockup-badge">Slot Gemini / Rientro "Dopo"</div>
+                            <div class="mockup-badge">Anteprima IA "Dopo"</div>
                             <div id="mockupColorPanel" class="mockup-color-panel">
                                 <span id="mockupPanelText" style="font-size: 11px; font-weight: bold; text-shadow: 0 1px 3px rgba(0,0,0,0.8); color: #fff;">Tinta Applicata</span>
                             </div>
@@ -332,18 +332,19 @@
 
                     <input type="file" id="afterImageInput" accept="image/*" style="display: none;" onchange="gestisciUploadDopo(event)">
 
-                    <div class="after-slot-controls">
-                        <button type="button" class="after-slot-btn gemini" onclick="apriGeminiConPrompt()">✨ Copia prompt + Gemini</button>
-                        <button type="button" class="after-slot-btn paste" onclick="incollaDopoDiretto()">📋 Incolla "Dopo"</button>
-                        <button type="button" class="after-slot-btn" onclick="document.getElementById('afterImageInput').click()">📁 Carica "Dopo"</button>
-                        <button type="button" class="after-slot-btn secondary" onclick="ripristinaDopoSimulato()">↩️ Ripristina</button>
-                    </div>
                     <div id="afterSlotStatus" class="after-slot-status"></div>
                     <div class="after-slot-hint">
-                        1) Usa <strong>Copia prompt + Gemini</strong> (allega la foto del <em>Prima</em> su Gemini).<br>
-                        2) Torna qui e clicca <strong>Incolla "Dopo"</strong> (o <strong>Ctrl+V</strong>) oppure usa <strong>Carica "Dopo"</strong>.<br>
                         Anteprima orientativa: rilievo e campionatura in showroom (San Giovanni Ilarione, Via Coltrini 15/b).
                     </div>
+                    <details style="margin-top: 6px; font-size: 11px; color: #64748b;">
+                        <summary style="cursor: pointer; user-select: none;">Modifica o ricarica manualmente</summary>
+                        <div class="after-slot-controls">
+                            <button type="button" class="after-slot-btn gemini" onclick="apriGeminiConPrompt()">✨ Copia prompt + Gemini</button>
+                            <button type="button" class="after-slot-btn paste" onclick="incollaDopoDiretto()">📋 Incolla "Dopo"</button>
+                            <button type="button" class="after-slot-btn" onclick="document.getElementById('afterImageInput').click()">📁 Carica "Dopo"</button>
+                            <button type="button" class="after-slot-btn secondary" onclick="ripristinaDopoSimulato()">↩️ Ripristina</button>
+                        </div>
+                    </details>
                 </div>
             </div>
 
@@ -724,7 +725,7 @@
             const hex = risolviColoreFinitura(finitura, null);
 
             if (macro.includes('serramenti')) {
-                return `In this exact photo, replace ONLY the existing window frame inside the wall opening with a ${prodotto} (${materiale}), finish ${finitura} (${hex}). Keep glass transparent with the exact same outdoor view. Keep wall, radiator, curtains, sofa, floor, and lighting identical. Do NOT add doors, panels, handles, or metal bars.`;
+                return `Edit only the existing window frame in this photo to ${finitura} (${hex}). Keep the exact original window geometry, sash count, mullions, and glass panes with NO extra bars, NO inner sub-frames, NO T-shapes, and NO door hardware. Keep the outdoor view, wall, radiator, curtains, sofa, lighting, and shadows unchanged.`;
             }
             if (macro.includes('portoncini') || prodotto.toLowerCase().includes('blindat')) {
                 return `Nella foto allegata sostituisci la porta con un portoncino/blindato (${prodotto}${materiale ? ` (${materiale})` : ''}) in finitura "${finitura}" (${hex}), con anta, mostrine e ferramenta/defender coerenti. Mantieni identici muratura, luci, ombre e contesto.`;
@@ -762,8 +763,8 @@
             const copiato = await copiaTestoSicuro(promptText);
             const statusEl = document.getElementById('afterSlotStatus');
             statusEl.innerText = copiato
-                ? 'Prompt copiato negli appunti: allega la foto del Prima su Gemini, poi torna qui e clicca Incolla "Dopo".'
-                : 'Aperto Gemini: copia manualmente la finitura richiesta e poi clicca Incolla "Dopo".';
+                ? 'Prompt copiato negli appunti: allega la foto del Prima su Gemini, poi torna qui e incolla il "Dopo".'
+                : 'Aperto Gemini: copia manualmente la finitura richiesta e poi incolla il "Dopo".';
             window.open(GEMINI_WEB_URL, '_blank', 'noopener,noreferrer');
         }
 
@@ -1083,11 +1084,11 @@
                         if (imgResponse.ok && afterSrc && imgData.source !== 'preset') {
                             applicaImmagineDopo(afterSrc, imgData.model || 'Gemini Image');
                         } else if (statusEl) {
-                            statusEl.innerText = 'Render AI non disponibile: puoi usare Copia prompt + Gemini o Carica "Dopo".';
+                            statusEl.innerText = 'Render AI non disponibile: apri "Modifica o ricarica manualmente" per caricare il "Dopo".';
                         }
                     } catch (_) {
                         if (statusEl) {
-                            statusEl.innerText = 'Timeout/errore su /api/visual-image: resta disponibile il rientro manuale.';
+                            statusEl.innerText = 'Timeout/errore su /api/visual-image: apri "Modifica o ricarica manualmente".';
                         }
                     }
                 } else if (response.status === 503) {
