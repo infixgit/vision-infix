@@ -387,15 +387,15 @@
             '1003': '#f9a800', '1013': '#eae6ca', '1015': '#e6d6bc', '1021': '#f7b500',
             '3000': '#af2b1e', '3003': '#961e23', '3005': '#5e2129', '3020': '#cc0605',
             '5002': '#20214f', '5003': '#1d1e33', '5005': '#005387', '5010': '#0e294b',
-            '5013': '#1e243b', '6005': '#114232', '6009': '#27372b', '6011': '#587246',
-            '6021': '#89a194', '7001': '#8a9597', '7009': '#434b4d', '7012': '#575d5e',
-            '7015': '#4a4e54', '7016': '#293133', '7021': '#1f2421', '7022': '#4c4a44',
-            '7024': '#45494e', '7030': '#939185', '7035': '#c5c7c4', '7037': '#7a7b7a',
-            '7038': '#b2b4b0', '7040': '#9da1aa', '8001': '#9d6221', '8003': '#7e4b26',
-            '8011': '#59351f', '8014': '#4a3525', '8016': '#4c2f27', '8017': '#45322e',
-            '8019': '#3d3635', '8025': '#755c48', '9001': '#e9e0d2', '9002': '#d7d5cb',
-            '9003': '#f4f4f4', '9005': '#0a0a0a', '9006': '#a5a5a5', '9007': '#8f8f8c',
-            '9010': '#f1f0ea', '9016': '#f1f1f1'
+            '5012': '#3b83bd', '5013': '#1e243b', '6005': '#114232', '6009': '#27372b',
+            '6011': '#587246', '6021': '#89a194', '7001': '#8a9597', '7009': '#434b4d',
+            '7012': '#575d5e', '7015': '#4a4e54', '7016': '#293133', '7021': '#1f2421',
+            '7022': '#4c4a44', '7024': '#45494e', '7030': '#939185', '7035': '#c5c7c4',
+            '7037': '#7a7b7a', '7038': '#b2b4b0', '7040': '#9da1aa', '8001': '#9d6221',
+            '8003': '#7e4b26', '8011': '#59351f', '8014': '#4a3525', '8016': '#4c2f27',
+            '8017': '#45322e', '8019': '#3d3635', '8025': '#755c48', '9001': '#e9e0d2',
+            '9002': '#d7d5cb', '9003': '#f4f4f4', '9005': '#0a0a0a', '9006': '#a5a5a5',
+            '9007': '#8f8f8c', '9010': '#f1f0ea', '9016': '#f1f1f1'
         };
 
         const MAPPA_COLORI_PAROLE = [
@@ -720,20 +720,22 @@
             const macro = (cfg.macro || '').toLowerCase();
             const prodotto = cfg.prodotto || document.getElementById('mockupProductText').innerText || 'elemento di facciata';
             const finitura = cfg.finitura || document.getElementById('finishInput').value.trim() || 'finitura richiesta';
-            const materiale = cfg.materiale ? ` (${cfg.materiale})` : '';
+            const materiale = cfg.materiale || '';
+            const hex = risolviColoreFinitura(finitura, null);
 
-            let istruzioneElemento = `sostituisci l'elemento interno al foro con ${prodotto}${materiale} in finitura "${finitura}"`;
-            if (macro.includes('portoncini') || prodotto.toLowerCase().includes('blindat')) {
-                istruzioneElemento = `sostituisci la porta con un portoncino/blindato (${prodotto}${materiale}) in finitura "${finitura}", con anta, mostrine e ferramenta/defender coerenti`;
-            } else if (macro.includes('serramenti')) {
-                istruzioneElemento = `sostituisci il serramento con ${prodotto}${materiale} in finitura "${finitura}", mantenendo la partizione e la vetratura coerenti con la scelta`;
-            } else if (macro.includes('garage')) {
-                istruzioneElemento = `sostituisci la chiusura del box con ${prodotto}${materiale} in finitura "${finitura}"`;
-            } else if (macro.includes('oscuranti')) {
-                istruzioneElemento = `aggiorna solo l'oscurante con ${prodotto}${materiale} in finitura "${finitura}"`;
+            if (macro.includes('serramenti')) {
+                return `In this exact photo, replace ONLY the existing window frame inside the wall opening with a ${prodotto} (${materiale}), finish ${finitura} (${hex}). Keep glass transparent with the exact same outdoor view. Keep wall, radiator, curtains, sofa, floor, and lighting identical. Do NOT add doors, panels, handles, or metal bars.`;
             }
-
-            return `Nella foto allegata ${istruzioneElemento}. Mantieni identici i contorni esterni del vano, la muratura, l'intonaco, il pavimento, le luci, le ombre e lo sfondo. Non aggiungere scritte o oggetti extra.`;
+            if (macro.includes('portoncini') || prodotto.toLowerCase().includes('blindat')) {
+                return `Nella foto allegata sostituisci la porta con un portoncino/blindato (${prodotto}${materiale ? ` (${materiale})` : ''}) in finitura "${finitura}" (${hex}), con anta, mostrine e ferramenta/defender coerenti. Mantieni identici muratura, luci, ombre e contesto.`;
+            }
+            if (macro.includes('garage')) {
+                return `Nella foto allegata sostituisci solo la chiusura del box con ${prodotto}${materiale ? ` (${materiale})` : ''} in finitura "${finitura}" (${hex}), mantenendo invariati contorni esterni, muratura e luci.`;
+            }
+            if (macro.includes('oscuranti')) {
+                return `Nella foto allegata aggiorna solo l'oscurante con ${prodotto}${materiale ? ` (${materiale})` : ''} in finitura "${finitura}" (${hex}), mantenendo invariati infisso, pareti e luci.`;
+            }
+            return `Nella foto allegata sostituisci solo l'elemento interno al foro con ${prodotto}${materiale ? ` (${materiale})` : ''} in finitura "${finitura}" (${hex}). Mantieni identici i contorni esterni del vano, la muratura, l'intonaco, il pavimento, le luci, le ombre e lo sfondo. Non aggiungere scritte o oggetti extra.`;
         }
 
         async function copiaTestoSicuro(testo) {
