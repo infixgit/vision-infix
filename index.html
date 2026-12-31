@@ -90,7 +90,7 @@
             .diagnostic-grid { gap: 10px; margin-top: 6px; break-inside: avoid; page-break-inside: avoid; }
             .diagnostic-photo { padding: 8px; min-width: 220px; }
             .diagnostic-photo img, #afterCustomImage { height: 145px !important; }
-            #technicalDossierBox { margin-top: 8px !important; padding: 9px 11px !important; break-inside: auto; page-break-inside: auto; }
+            #technicalDossierBox { margin-top: 8px !important; padding: 9px 11px !important; background: #f0f4f8 !important; border-left: 4px solid #0056b3 !important; break-inside: auto; page-break-inside: auto; }
             #technicalDossierBox h4 { font-size: 11.5px !important; margin-bottom: 4px !important; }
             #technicalDossierText { font-size: 10px !important; line-height: 1.3 !important; }
         }
@@ -378,6 +378,7 @@
         const GEMINI_WEB_URL = 'https://gemini.google.com/app';
         let currentOtpEmail = '';
         let ultimaConfigurazioneDopo = {
+            macroKey: '',
             macro: '',
             prodotto: '',
             materiale: '',
@@ -720,11 +721,62 @@
             const cfg = ultimaConfigurazioneDopo;
             const finitura = cfg.finitura || document.getElementById('finishInput').value.trim() || 'requested finish';
             const hex = risolviColoreFinitura(finitura, null);
+            const macroKey = String(cfg.macroKey || '').toLowerCase();
+            const textLower = `${cfg.macro || ''} ${cfg.prodotto || ''}`.toLowerCase();
+
+            const commonGuard = 'Do NOT paste, duplicate, shrink, inset, or add thumbnails, frames, stickers, skylights, or extra objects.';
+
+            if (macroKey === 'garage' || /garage|basculante|sezionale|serranda/.test(textLower)) {
+                return [
+                    `Edit this single photo in place. Repaint BOTH the garage door panels AND its surrounding metal perimeter frame/trim to ${finitura} (${hex}).`,
+                    'Keep one single full-size garage door in its exact original position and geometry.',
+                    'Keep existing handles, locks, and keyholes in their exact original count, positions, and shapes without merging, removing, or adding hardware.',
+                    commonGuard,
+                    'Keep the surrounding concrete/plaster walls, ceiling, floor, lighting, and shadows unchanged.'
+                ].join(' ');
+            }
+
+            if (macroKey === 'oscuranti' || /persiana|scurone|tapparella|frangisole/.test(textLower)) {
+                return [
+                    `Edit this single photo in place. Repaint the slats/louvers/roller shutter AND its perimeter frame to ${finitura} (${hex}).`,
+                    'Preserve exact opening geometry, hinges, tracks, and mounting hardware without warping or duplicating elements.',
+                    commonGuard,
+                    'Keep surrounding facade plaster, window glass behind it, lighting, and shadows unchanged.'
+                ].join(' ');
+            }
+
+            if (macroKey === 'protezioni' || /grata|inferriata|zanzariera|protezion/.test(textLower)) {
+                return [
+                    `Edit this single photo in place. Repaint ONLY the security grille/bars/screen frame and anchors to ${finitura} (${hex}).`,
+                    'Preserve bar layout, locks, hinges, and exact mounting positions.',
+                    commonGuard,
+                    'Keep the opening behind it, wall plaster, lighting, and shadows unchanged.'
+                ].join(' ');
+            }
+
+            if (macroKey === 'ristrutturazione_completa') {
+                return [
+                    `Edit this single photo in place. Repaint the window/door frame, sash, and shutter box/trim to ${finitura} (${hex}).`,
+                    'Strictly preserve opening direction, hinge side, handle, lock, defender/block, peephole, and glass transparency.',
+                    commonGuard,
+                    'Keep surrounding masonry, interior/exterior context, lighting, and shadows unchanged.'
+                ].join(' ');
+            }
+
+            if (macroKey === 'altro_macro') {
+                return [
+                    `Edit this single photo in place. Apply the finish ${finitura} (${hex}) to the main configured element while keeping one single full-size subject in its exact original position.`,
+                    'Preserve existing hardware, orientation, and structural proportions.',
+                    commonGuard,
+                    'Keep surrounding walls, floor, lighting, and shadows unchanged.'
+                ].join(' ');
+            }
 
             return [
-                `Edit this single photo in place. Repaint ONLY the flat door leaf surface to ${finitura} (${hex}).`,
+                `Edit this single photo in place. Repaint ONLY the flat door/frame surface to ${finitura} (${hex}).`,
                 'Strictly preserve opening direction, hinge side, swing side, and mirror orientation: do NOT flip, mirror, or move the handle, lock, defender/block cylinder guard, or peephole.',
-                'Keep ALL existing hardware in its exact original size, shape, and coordinates; do NOT enlarge the peephole or add rings, cutouts, second doors, thumbnails, frames, stickers, or extra objects.',
+                'Keep ALL existing hardware in its exact original size, shape, and coordinates; do NOT enlarge the peephole or add rings, cutouts, or second doors.',
+                commonGuard,
                 'Keep walls, trim, radiator, lighting, and shadows identical to the original photo.'
             ].join(' ');
         }
@@ -987,6 +1039,7 @@
             const customRequest = document.getElementById('customUserRequest').value.trim();
 
             ultimaConfigurazioneDopo = {
+                macroKey: macroSelectEl.value,
                 macro: macroText,
                 prodotto: productText,
                 materiale: materialText,
@@ -1117,7 +1170,7 @@
 
         function resettaNuovaSimulazione() {
             document.getElementById('visualForm').reset();
-            ultimaConfigurazioneDopo = { macro: '', prodotto: '', materiale: '', finitura: '' };
+            ultimaConfigurazioneDopo = { macroKey: '', macro: '', prodotto: '', materiale: '', finitura: '' };
             aggiornaIntestazioneClienteDossier();
             ripristinaDopoSimulato();
             document.getElementById('resultArea').style.display = 'none';
