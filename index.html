@@ -1084,10 +1084,10 @@
                             ? `data:${imgData.mimeType || 'image/jpeg'};base64,${imgData.imageBase64}`
                             : '');
 
-                        if (imgResponse.ok && afterSrc && imgData.source !== 'preset') {
-                            applicaImmagineDopo(afterSrc, imgData.model || 'Gemini Image');
+                        if (imgResponse.ok && afterSrc) {
+                            applicaImmagineDopo(afterSrc, imgData.model || imgData.source || 'Gemini Image');
                         } else if (statusEl) {
-                            statusEl.innerText = 'Render AI non disponibile: apri "Modifica o ricarica manualmente" per caricare il "Dopo".';
+                            statusEl.innerText = imgData.error || 'Render AI non disponibile: apri "Modifica o ricarica manualmente" per caricare il "Dopo".';
                         }
                     } catch (_) {
                         if (statusEl) {
