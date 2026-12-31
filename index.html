@@ -719,24 +719,27 @@
         function costruisciPromptGeminiEsterno() {
             const cfg = ultimaConfigurazioneDopo;
             const macro = (cfg.macro || '').toLowerCase();
-            const prodotto = cfg.prodotto || document.getElementById('mockupProductText').innerText || 'elemento di facciata';
-            const finitura = cfg.finitura || document.getElementById('finishInput').value.trim() || 'finitura richiesta';
+            const prodotto = cfg.prodotto || document.getElementById('mockupProductText').innerText || 'target element';
+            const finitura = cfg.finitura || document.getElementById('finishInput').value.trim() || 'requested finish';
             const materiale = cfg.materiale || '';
             const hex = risolviColoreFinitura(finitura, null);
 
+            let targetScope = 'the target fixture and its immediate frame';
             if (macro.includes('serramenti')) {
-                return `In this photo, update the entire window assembly (both sashes, inner frame, and outer trim/casing around the opening) to ${finitura} (${hex}). If there is an upper roller-shutter box directly above the window, match it to ${finitura} (${hex}) as well. Keep the glass panes transparent with the exact same outdoor view, and keep the surrounding wall, radiator, curtains, sofa, floor, lighting, and shadows unchanged. No extra bars, no inner sub-frames, no door hardware.`;
+                targetScope = 'only the window sashes, frame, and perimeter trim';
+            } else if (macro.includes('portoncini') || prodotto.toLowerCase().includes('blindat')) {
+                targetScope = 'only the door leaf, frame, and architrave/trim';
+            } else if (macro.includes('garage')) {
+                targetScope = 'only the garage door panels and frame';
+            } else if (macro.includes('oscuranti')) {
+                targetScope = 'only the shading/shutter element';
             }
-            if (macro.includes('portoncini') || prodotto.toLowerCase().includes('blindat')) {
-                return `Nella foto allegata sostituisci la porta con un portoncino/blindato (${prodotto}${materiale ? ` (${materiale})` : ''}) in finitura "${finitura}" (${hex}), con anta, mostrine e ferramenta/defender coerenti. Mantieni identici muratura, luci, ombre e contesto.`;
-            }
-            if (macro.includes('garage')) {
-                return `Nella foto allegata sostituisci solo la chiusura del box con ${prodotto}${materiale ? ` (${materiale})` : ''} in finitura "${finitura}" (${hex}), mantenendo invariati contorni esterni, muratura e luci.`;
-            }
-            if (macro.includes('oscuranti')) {
-                return `Nella foto allegata aggiorna solo l'oscurante con ${prodotto}${materiale ? ` (${materiale})` : ''} in finitura "${finitura}" (${hex}), mantenendo invariati infisso, pareti e luci.`;
-            }
-            return `Nella foto allegata sostituisci solo l'elemento interno al foro con ${prodotto}${materiale ? ` (${materiale})` : ''} in finitura "${finitura}" (${hex}). Mantieni identici i contorni esterni del vano, la muratura, l'intonaco, il pavimento, le luci, le ombre e lo sfondo. Non aggiungere scritte o oggetti extra.`;
+
+            return [
+                `Strict photo edit. Change ONLY ${targetScope} (${prodotto}${materiale ? `, ${materiale}` : ''}) to finish "${finitura}" (${hex}).`,
+                'Do NOT alter anything else: keep walls, wall color, plaster, baseboards, tiles, floors, furniture, radiators, glass, outdoor view, camera angle, lighting, exposure, and shadows identical to the original photo.',
+                'Do NOT add textures (no stone, brick, cladding, extra bars, or watermarks).'
+            ].join(' ');
         }
 
         async function copiaTestoSicuro(testo) {
