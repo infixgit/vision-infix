@@ -725,7 +725,7 @@
             const hex = risolviColoreFinitura(finitura, null);
 
             if (macro.includes('serramenti')) {
-                return `Edit only the existing window frame in this photo to ${finitura} (${hex}). Keep the exact original window geometry, sash count, mullions, and glass panes with NO extra bars, NO inner sub-frames, NO T-shapes, and NO door hardware. Keep the outdoor view, wall, radiator, curtains, sofa, lighting, and shadows unchanged.`;
+                return `In this photo, update the entire window assembly (both sashes, inner frame, and outer trim/casing around the opening) to ${finitura} (${hex}). If there is an upper roller-shutter box directly above the window, match it to ${finitura} (${hex}) as well. Keep the glass panes transparent with the exact same outdoor view, and keep the surrounding wall, radiator, curtains, sofa, floor, lighting, and shadows unchanged. No extra bars, no inner sub-frames, no door hardware.`;
             }
             if (macro.includes('portoncini') || prodotto.toLowerCase().includes('blindat')) {
                 return `Nella foto allegata sostituisci la porta con un portoncino/blindato (${prodotto}${materiale ? ` (${materiale})` : ''}) in finitura "${finitura}" (${hex}), con anta, mostrine e ferramenta/defender coerenti. Mantieni identici muratura, luci, ombre e contesto.`;
