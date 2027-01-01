@@ -926,11 +926,39 @@
                 .replace(/\*([^*\n]+?)\*/g, '<strong>$1</strong>');
         }
 
+        async function sincronizzaCreditiDaServer(email) {
+            const cleanEmail = String(email || '').trim().toLowerCase();
+            if (!cleanEmail || !cleanEmail.includes('@')) return;
+            try {
+                const res = await fetch(`${RENDER_BACKEND_URL}/api/user-credits?email=${encodeURIComponent(cleanEmail)}`, {
+                    cache: 'no-store'
+                });
+                if (!res.ok) return;
+                const data = await res.json().catch(() => ({}));
+                if (data && data.success && data.credits !== undefined) {
+                    const display = data.credits === 'PRO Illimitato' ? 'PRO Illimitato 🚀' : String(data.credits);
+                    localStorage.setItem('infix_visual_credits', display);
+                    document.getElementById('credits-counter-display').innerText = display;
+                    const numeric = parseInt(display, 10);
+                    if (cleanEmail !== 'infix@outlook.it' && !Number.isNaN(numeric) && numeric <= 0) {
+                        document.getElementById('visualForm').style.display = 'none';
+                        document.getElementById('stripePaywall').style.display = 'block';
+                    } else {
+                        document.getElementById('visualForm').style.display = 'flex';
+                        document.getElementById('stripePaywall').style.display = 'none';
+                    }
+                }
+            } catch (_) {}
+        }
+
         window.addEventListener('DOMContentLoaded', () => {
             svegliaBackend();
             const savedEmail = localStorage.getItem('infix_visual_user_email');
             const savedCredits = localStorage.getItem('infix_visual_credits');
-            if (savedEmail) { attivaSessioneUtente(savedEmail, savedCredits); }
+            if (savedEmail) {
+                attivaSessioneUtente(savedEmail, savedCredits);
+                sincronizzaCreditiDaServer(savedEmail);
+            }
         });
 
         function attivaSessioneUtente(email, credits) {
@@ -1006,9 +1034,11 @@
                 });
                 const data = await response.json();
                 if (response.ok) {
-                    const initialCredits = (currentOtpEmail.toLowerCase() === 'infix@outlook.it')
-                        ? 'PRO Illimitato'
-                        : ((currentOtpEmail.toLowerCase() === 'santino.simoncello@libero.it') ? '50' : '2');
+                    const initialCredits = (data && data.credits !== undefined)
+                        ? (data.credits === 'PRO Illimitato' ? 'PRO Illimitato 🚀' : String(data.credits))
+                        : ((currentOtpEmail.toLowerCase() === 'infix@outlook.it')
+                            ? 'PRO Illimitato'
+                            : ((currentOtpEmail.toLowerCase() === 'santino.simoncello@libero.it') ? '50' : '2'));
                     attivaSessioneUtente(currentOtpEmail, initialCredits);
                 } else {
                     errorMsg.innerText = data.error || "OTP errato."; errorMsg.style.display = 'block';
@@ -1107,6 +1137,7 @@
             if (email === 'santino.simoncello@libero.it' || email === 'infix@outlook.it') {
                 chiudiLoginModal();
                 attivaSessioneUtente(email, email === 'infix@outlook.it' ? 'PRO Illimitato' : '50');
+                sincronizzaCreditiDaServer(email);
             } else {
                 document.getElementById('login-msg').innerText = "Email non autorizzata.";
             }
@@ -1178,7 +1209,10 @@
                 applicaColorePannello(hexResolved);
                 ripristinaDopoSimulato();
 
+                const currentEmail = (localStorage.getItem('infix_visual_user_email') || currentOtpEmail || '').toLowerCase();
+
                 const payloadDossier = {
+                    userEmail: currentEmail,
                     category: `${macroText} -> ${productText}`,
                     macroCategory: macroSelectEl.value,
                     product: productText,
@@ -1214,18 +1248,26 @@
                     document.getElementById('resultArea').style.display = 'block';
                     document.getElementById('resultArea').scrollIntoView({ behavior: 'smooth' });
 
-                    const currentEmail = (localStorage.getItem('infix_visual_user_email') || '').toLowerCase();
-                    const currentCreditsRaw = localStorage.getItem('infix_visual_credits') || '';
-                    const currentNumeric = parseInt(currentCreditsRaw, 10);
-
-                    if (currentEmail !== 'infix@outlook.it' && !Number.isNaN(currentNumeric)) {
-                        const nextCredits = Math.max(0, currentNumeric - 1);
-                        localStorage.setItem('infix_visual_credits', String(nextCredits));
-                        document.getElementById('credits-counter-display').innerText = String(nextCredits);
-
-                        if (nextCredits <= 0) {
+                    if (data.credits !== undefined) {
+                        const display = data.credits === 'PRO Illimitato' ? 'PRO Illimitato 🚀' : String(data.credits);
+                        localStorage.setItem('infix_visual_credits', display);
+                        document.getElementById('credits-counter-display').innerText = display;
+                        const numeric = parseInt(display, 10);
+                        if (currentEmail !== 'infix@outlook.it' && !Number.isNaN(numeric) && numeric <= 0) {
                             document.getElementById('visualForm').style.display = 'none';
                             document.getElementById('stripePaywall').style.display = 'block';
+                        }
+                    } else {
+                        const currentCreditsRaw = localStorage.getItem('infix_visual_credits') || '';
+                        const currentNumeric = parseInt(currentCreditsRaw, 10);
+                        if (currentEmail !== 'infix@outlook.it' && !Number.isNaN(currentNumeric)) {
+                            const nextCredits = Math.max(0, currentNumeric - 1);
+                            localStorage.setItem('infix_visual_credits', String(nextCredits));
+                            document.getElementById('credits-counter-display').innerText = String(nextCredits);
+                            if (nextCredits <= 0) {
+                                document.getElementById('visualForm').style.display = 'none';
+                                document.getElementById('stripePaywall').style.display = 'block';
+                            }
                         }
                     }
 
@@ -1267,6 +1309,12 @@
                             statusEl.innerText = 'Timeout/errore su /api/visual-image: apri "Modifica o ricarica manualmente".';
                         }
                     }
+                } else if (response.status === 402) {
+                    localStorage.setItem('infix_visual_credits', '0');
+                    document.getElementById('credits-counter-display').innerText = '0';
+                    document.getElementById('visualForm').style.display = 'none';
+                    document.getElementById('stripePaywall').style.display = 'block';
+                    alert(data.error || "Crediti esauriti.");
                 } else if (response.status === 503) {
                     alert("Servizio IA temporaneamente saturo (503). Riprova tra qualche secondo.");
                 } else {
