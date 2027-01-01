@@ -1,13 +1,41 @@
 const express = require('express');
 const cors = require('cors');
 const https = require('https');
+const crypto = require('crypto');
+
+let StripeSdk = null;
+try {
+  StripeSdk = require('stripe');
+} catch (_) {
+  StripeSdk = null;
+}
 
 const app = express();
 app.use(cors());
-app.use(express.json({ limit: '30mb' }));
 
 const PORT = process.env.PORT || 3000;
 const otpStore = new Map();
+const userAccounts = new Map();
+const processedStripeEvents = new Set();
+
+const STRIPE_SECRET_KEY = process.env.STRIPE_SECRET_KEY || '';
+const STRIPE_WEBHOOK_SECRET = process.env.STRIPE_WEBHOOK_SECRET || '';
+const stripeClient = StripeSdk && STRIPE_SECRET_KEY ? StripeSdk(STRIPE_SECRET_KEY) : null;
+
+const PACK_CREDITS = {
+  pack_1: 15,
+  pack_2: 35,
+  pack_3: 60,
+  pro_unlimited: 'PRO Illimitato'
+};
+
+const PRICE_ID_TO_PLAN = {
+  [process.env.STRIPE_PRICE_PACK_1 || '']: 'pack_1',
+  [process.env.STRIPE_PRICE_PACK_2 || '']: 'pack_2',
+  [process.env.STRIPE_PRICE_PACK_3 || '']: 'pack_3',
+  [process.env.STRIPE_PRICE_PRO_UNLIMITED || '']: 'pro_unlimited'
+};
+delete PRICE_ID_TO_PLAN[''];
 
 const GEMINI_MODELS = (process.env.GEMINI_MODELS || 'gemini-3.5-flash-lite')
   .split(',')
@@ -22,6 +50,164 @@ const GEMINI_IMAGE_MODELS = (
   .split(',')
   .map((m) => m.trim())
   .filter(Boolean);
+
+function normalizeEmail(email) {
+  return String(email || '').trim().toLowerCase();
+}
+
+function getOrCreateUser(email) {
+  const key = normalizeEmail(email);
+  if (!userAccounts.has(key)) {
+    const initialCredits =
+      key === 'infix@outlook.it'
+        ? 'PRO Illimitato'
+        : key === 'santino.simoncello@libero.it'
+        ? 50
+        : 2;
+    userAccounts.set(key, {
+      email: key,
+      credits: initialCredits,
+      plan: key === 'infix@outlook.it' ? 'pro_unlimited' : 'trial',
+      passwordHash: null
+    });
+  }
+  return userAccounts.get(key);
+}
+
+function hashPassword(password) {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const derived = crypto.scryptSync(password, salt, 64).toString('hex');
+  return `${salt}:${derived}`;
+}
+
+function applyPlanCredits(email, planKey) {
+  const key = normalizeEmail(email);
+  if (!key || !key.includes('@')) return null;
+  const user = getOrCreateUser(key);
+  const grant = PACK_CREDITS[planKey];
+  if (!grant) return user;
+
+  if (grant === 'PRO Illimitato' || key === 'infix@outlook.it') {
+    user.credits = 'PRO Illimitato';
+    user.plan = 'pro_unlimited';
+  } else {
+    const current = typeof user.credits === 'number' ? user.credits : parseInt(user.credits, 10) || 0;
+    user.credits = current + grant;
+    user.plan = planKey;
+  }
+  return user;
+}
+
+function verifyStripeSignatureHeader(rawBodyBuffer, sigHeader, secret) {
+  if (!secret || !sigHeader) return false;
+  const parts = String(sigHeader).split(',');
+  let timestamp = '';
+  const signatures = [];
+  for (const part of parts) {
+    const [k, v] = part.split('=');
+    if (k === 't') timestamp = v;
+    if (k === 'v1' && v) signatures.push(v);
+  }
+  if (!timestamp || signatures.length === 0) return false;
+
+  const signedPayload = `${timestamp}.${rawBodyBuffer.toString('utf8')}`;
+  const expected = crypto.createHmac('sha256', secret).update(signedPayload, 'utf8').digest('hex');
+  const expectedBuf = Buffer.from(expected, 'utf8');
+
+  return signatures.some((sig) => {
+    const sigBuf = Buffer.from(sig, 'utf8');
+    return sigBuf.length === expectedBuf.length && crypto.timingSafeEqual(sigBuf, expectedBuf);
+  });
+}
+
+// ==========================================
+// 0. WEBHOOK STRIPE (PRIMA DI express.json())
+// ==========================================
+app.post('/api/webhook/stripe', express.raw({ type: 'application/json' }), async (req, res) => {
+  const sig = req.headers['stripe-signature'];
+  let event;
+
+  try {
+    if (stripeClient && STRIPE_WEBHOOK_SECRET) {
+      event = stripeClient.webhooks.constructEvent(req.body, sig, STRIPE_WEBHOOK_SECRET);
+    } else if (STRIPE_WEBHOOK_SECRET) {
+      if (!verifyStripeSignatureHeader(req.body, sig, STRIPE_WEBHOOK_SECRET)) {
+        return res.status(400).send('Webhook signature verification failed');
+      }
+      event = JSON.parse(req.body.toString('utf8'));
+    } else {
+      event = JSON.parse(req.body.toString('utf8'));
+    }
+  } catch (err) {
+    console.error('Errore verifica webhook Stripe:', err.message);
+    return res.status(400).send(`Webhook Error: ${err.message}`);
+  }
+
+  if (processedStripeEvents.has(event.id)) {
+    return res.json({ received: true, duplicate: true });
+  }
+  processedStripeEvents.add(event.id);
+
+  try {
+    if (event.type === 'checkout.session.completed' || event.type === 'invoice.paid') {
+      const obj = event.data.object || {};
+      const email = normalizeEmail(
+        obj.client_reference_id ||
+          obj.customer_email ||
+          obj.customer_details?.email ||
+          obj.metadata?.email
+      );
+
+      let planKey = obj.metadata?.plan_key || obj.metadata?.planKey || '';
+
+      if (!planKey && stripeClient && obj.id && event.type === 'checkout.session.completed') {
+        try {
+          const lineItems = await stripeClient.checkout.sessions.listLineItems(obj.id, { limit: 5 });
+          const priceId = lineItems?.data?.[0]?.price?.id;
+          if (priceId && PRICE_ID_TO_PLAN[priceId]) {
+            planKey = PRICE_ID_TO_PLAN[priceId];
+          }
+        } catch (liErr) {
+          console.warn('Impossibile leggere line_items sessione Stripe:', liErr.message);
+        }
+      }
+
+      if (!planKey) {
+        const amountEur = Math.round((obj.amount_total ?? obj.amount_paid ?? 0) / 100);
+        if (amountEur === 60) planKey = 'pack_1';
+        else if (amountEur === 110) planKey = 'pack_2';
+        else if (amountEur === 150) planKey = 'pack_3';
+        else if (amountEur === 49) planKey = 'pro_unlimited';
+      }
+
+      if (email && planKey) {
+        const updated = applyPlanCredits(email, planKey);
+        console.log(`Stripe ${event.type}: accreditato ${planKey} a ${email} -> saldo: ${updated?.credits}`);
+      } else {
+        console.warn(`Stripe ${event.type}: email o piano non determinabili`, { email, planKey, id: obj.id });
+      }
+    }
+
+    if (event.type === 'customer.subscription.deleted') {
+      const sub = event.data.object || {};
+      const email = normalizeEmail(sub.metadata?.email);
+      if (email && email !== 'infix@outlook.it') {
+        const user = getOrCreateUser(email);
+        if (user.credits === 'PRO Illimitato') {
+          user.credits = 0;
+          user.plan = 'expired';
+        }
+      }
+    }
+
+    return res.json({ received: true });
+  } catch (err) {
+    console.error('Errore gestione evento Stripe:', err);
+    return res.status(500).json({ error: 'Errore elaborazione webhook Stripe' });
+  }
+});
+
+app.use(express.json({ limit: '30mb' }));
 
 function generateOtp() {
   return Math.floor(100000 + Math.random() * 900000).toString();
@@ -123,7 +309,6 @@ function callGeminiSingleRequest(apiKey, model, promptText, imageBase64, mimeTyp
   });
 }
 
-// Retry breve per modello + fallback rapido sul modello successivo (anche su 404)
 async function callGeminiMultimodal(apiKey, promptText, imageBase64, mimeType) {
   let lastError;
 
@@ -315,14 +500,15 @@ app.post('/api/send-otp', (req, res) => {
 
   const otpCode = generateOtp();
 
-  otpStore.set(email.toLowerCase(), {
+  otpStore.set(normalizeEmail(email), {
     code: otpCode,
     expiresAt: Date.now() + 10 * 60 * 1000
   });
 
+  const senderEmail = process.env.SENDER_EMAIL || 'infixserramenti@gmail.com';
   const data = JSON.stringify({
-    sender: { name: 'Vision INFIX®', email: 'infixserramenti@gmail.com' },
-    replyTo: { email: 'infixserramenti@gmail.com', name: 'Vision INFIX®' },
+    sender: { name: 'Vision INFIX®', email: senderEmail },
+    replyTo: { email: senderEmail, name: 'Vision INFIX®' },
     to: [{ email: email.trim() }],
     subject: 'Codice di verifica OTP - Vision INFIX®',
     htmlContent: `<div style="font-family: Arial, sans-serif; padding: 20px; color: #333;">
@@ -371,17 +557,50 @@ app.post('/api/verify-otp', (req, res) => {
   const { email, otp } = req.body;
   if (!email || !otp) return res.status(400).json({ error: 'Dati mancanti.' });
 
-  const record = otpStore.get(email.toLowerCase());
+  const key = normalizeEmail(email);
+  const record = otpStore.get(key);
   if (!record || Date.now() > record.expiresAt) {
     return res.status(400).json({ error: 'Codice OTP errato o scaduto.' });
   }
 
   if (record.code === otp.trim()) {
-    otpStore.delete(email.toLowerCase());
-    return res.json({ success: true, message: 'Verificato con successo!' });
+    otpStore.delete(key);
+    const user = getOrCreateUser(key);
+    return res.json({ success: true, message: 'Verificato con successo!', credits: user.credits, plan: user.plan });
   }
   return res.status(400).json({ error: 'Codice OTP errato.' });
 });
+
+// ==========================================
+// 2B. CREDITI & RESET PASSWORD
+// ==========================================
+app.get('/api/user-credits', (req, res) => {
+  const email = normalizeEmail(req.query.email);
+  if (!email || !email.includes('@')) {
+    return res.status(400).json({ error: 'Email non valida.' });
+  }
+  const user = getOrCreateUser(email);
+  return res.json({ success: true, email, credits: user.credits, plan: user.plan });
+});
+
+function handleResetPassword(req, res) {
+  const email = normalizeEmail(req.body?.email);
+  const newPassword = String(req.body?.newPassword || req.body?.password || '');
+
+  if (!email || !email.includes('@')) {
+    return res.status(400).json({ error: 'Email non valida.' });
+  }
+  if (newPassword.length < 6) {
+    return res.status(400).json({ error: 'La password deve avere almeno 6 caratteri.' });
+  }
+
+  const user = getOrCreateUser(email);
+  user.passwordHash = hashPassword(newPassword);
+  return res.json({ success: true, message: 'Password aggiornata. Ora puoi accedere.' });
+}
+
+app.post('/api/reset-password', handleResetPassword);
+app.post('/api/auth/reset-password', handleResetPassword);
 
 // ==========================================
 // 3. ENDPOINT: DOSSIER COMPARATIVO CON VISIONE REALE GEMINI AI
@@ -389,6 +608,7 @@ app.post('/api/verify-otp', (req, res) => {
 app.post('/api/visual-generate', async (req, res) => {
   try {
     const {
+      userEmail,
       category,
       finish,
       material,
@@ -408,6 +628,18 @@ app.post('/api/visual-generate', async (req, res) => {
     const geminiKey = process.env.GEMINI_API_KEY;
     if (!geminiKey) {
       return res.status(500).json({ error: "GEMINI_API_KEY mancante nelle variabili d'ambiente di Render." });
+    }
+
+    let user = null;
+    if (userEmail && normalizeEmail(userEmail).includes('@')) {
+      user = getOrCreateUser(userEmail);
+      if (user.credits !== 'PRO Illimitato' && Number(user.credits) <= 0) {
+        return res.status(402).json({
+          success: false,
+          error: 'Crediti esauriti. Seleziona un pacchetto Stripe per continuare.',
+          credits: 0
+        });
+      }
     }
 
     const promptText = `
@@ -475,10 +707,15 @@ Il presente dossier costituisce un'analisi preliminare di orientamento tecnico-c
       cleanDossier = rawAiResponse.replace(hexMatch[0], '').trim();
     }
 
+    if (user && user.credits !== 'PRO Illimitato') {
+      user.credits = Math.max(0, Number(user.credits) - 1);
+    }
+
     return res.json({
       success: true,
       dossier: cleanDossier,
       hexColor: hexColor,
+      credits: user ? user.credits : undefined,
       message: 'Dossier generato con successo tramite Vision AI.'
     });
   } catch (error) {
@@ -566,7 +803,7 @@ Parametri configurati:
   }
 });
 
-app.get('/', (req, res) => res.json({ status: 'OK', service: 'vision-infix-staging' }));
+app.get('/', (req, res) => res.json({ status: 'OK', service: 'vision-infix' }));
 app.get('/health', (req, res) => res.send('OK'));
 app.get('/healthz', (req, res) => res.send('OK'));
 
