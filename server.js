@@ -18,8 +18,8 @@ const otpStore = new Map();
 const userAccounts = new Map();
 const processedStripeEvents = new Set();
 
-const STRIPE_SECRET_KEY = process.env.STRIPE_SECRET_KEY || '';
-const STRIPE_WEBHOOK_SECRET = process.env.STRIPE_WEBHOOK_SECRET || '';
+const STRIPE_SECRET_KEY = (process.env.STRIPE_SECRET_KEY || '').trim();
+const STRIPE_WEBHOOK_SECRET = (process.env.STRIPE_WEBHOOK_SECRET || '').trim();
 const stripeClient = StripeSdk && STRIPE_SECRET_KEY ? StripeSdk(STRIPE_SECRET_KEY) : null;
 
 const PACK_CREDITS = {
@@ -30,10 +30,10 @@ const PACK_CREDITS = {
 };
 
 const PRICE_ID_TO_PLAN = {
-  [process.env.STRIPE_PRICE_PACK_1 || '']: 'pack_1',
-  [process.env.STRIPE_PRICE_PACK_2 || '']: 'pack_2',
-  [process.env.STRIPE_PRICE_PACK_3 || '']: 'pack_3',
-  [process.env.STRIPE_PRICE_PRO_UNLIMITED || '']: 'pro_unlimited'
+  [(process.env.STRIPE_PRICE_PACK_1 || '').trim()]: 'pack_1',
+  [(process.env.STRIPE_PRICE_PACK_2 || '').trim()]: 'pack_2',
+  [(process.env.STRIPE_PRICE_PACK_3 || '').trim()]: 'pack_3',
+  [(process.env.STRIPE_PRICE_PRO_UNLIMITED || '').trim()]: 'pro_unlimited'
 };
 delete PRICE_ID_TO_PLAN[''];
 
@@ -132,6 +132,7 @@ app.post('/api/webhook/stripe', express.raw({ type: 'application/json' }), async
       event = stripeClient.webhooks.constructEvent(req.body, sig, STRIPE_WEBHOOK_SECRET);
     } else if (STRIPE_WEBHOOK_SECRET) {
       if (!verifyStripeSignatureHeader(req.body, sig, STRIPE_WEBHOOK_SECRET)) {
+        console.error('[STRIPE] Firma webhook non valida');
         return res.status(400).send('Webhook signature verification failed');
       }
       event = JSON.parse(req.body.toString('utf8'));
@@ -139,9 +140,11 @@ app.post('/api/webhook/stripe', express.raw({ type: 'application/json' }), async
       event = JSON.parse(req.body.toString('utf8'));
     }
   } catch (err) {
-    console.error('Errore verifica webhook Stripe:', err.message);
+    console.error('[STRIPE] Errore verifica webhook:', err.message);
     return res.status(400).send(`Webhook Error: ${err.message}`);
   }
+
+  console.log(`[STRIPE] Evento ricevuto: ${event.type} (${event.id})`);
 
   if (processedStripeEvents.has(event.id)) {
     return res.json({ received: true, duplicate: true });
@@ -168,7 +171,7 @@ app.post('/api/webhook/stripe', express.raw({ type: 'application/json' }), async
             planKey = PRICE_ID_TO_PLAN[priceId];
           }
         } catch (liErr) {
-          console.warn('Impossibile leggere line_items sessione Stripe:', liErr.message);
+          console.warn('[STRIPE] Impossibile leggere line_items sessione:', liErr.message);
         }
       }
 
@@ -182,9 +185,9 @@ app.post('/api/webhook/stripe', express.raw({ type: 'application/json' }), async
 
       if (email && planKey) {
         const updated = applyPlanCredits(email, planKey);
-        console.log(`Stripe ${event.type}: accreditato ${planKey} a ${email} -> saldo: ${updated?.credits}`);
+        console.log(`[STRIPE] Accreditato ${planKey} a ${email} -> saldo: ${updated?.credits}`);
       } else {
-        console.warn(`Stripe ${event.type}: email o piano non determinabili`, { email, planKey, id: obj.id });
+        console.warn('[STRIPE] Email o piano non determinabili', { email, planKey, id: obj.id });
       }
     }
 
@@ -202,7 +205,7 @@ app.post('/api/webhook/stripe', express.raw({ type: 'application/json' }), async
 
     return res.json({ received: true });
   } catch (err) {
-    console.error('Errore gestione evento Stripe:', err);
+    console.error('[STRIPE] Errore gestione evento:', err);
     return res.status(500).json({ error: 'Errore elaborazione webhook Stripe' });
   }
 });
@@ -487,29 +490,32 @@ async function callGeminiImageEdit(apiKey, promptText, imageBase64, mimeType) {
 // 1. ENDPOINT: INVIO OTP (via Brevo)
 // ==========================================
 app.post('/api/send-otp', (req, res) => {
-  const { email } = req.body;
+  const email = normalizeEmail(req.body?.email);
 
   if (!email || !email.includes('@')) {
     return res.status(400).json({ error: 'Indirizzo email non valido.' });
   }
 
-  const apiKey = process.env.BREVO_API_KEY;
+  const apiKey = (process.env.BREVO_API_KEY || '').trim();
   if (!apiKey) {
+    console.error('[OTP] BREVO_API_KEY mancante su Render');
     return res.status(500).json({ error: 'API Key Brevo mancante su Render.' });
   }
 
   const otpCode = generateOtp();
 
-  otpStore.set(normalizeEmail(email), {
+  otpStore.set(email, {
     code: otpCode,
     expiresAt: Date.now() + 10 * 60 * 1000
   });
 
-  const senderEmail = process.env.SENDER_EMAIL || 'infixserramenti@gmail.com';
+  const senderEmail = (process.env.SENDER_EMAIL || 'infixserramenti@gmail.com').trim();
+  console.log(`[OTP] Richiesta per ${email} (sender=${senderEmail})`);
+
   const data = JSON.stringify({
     sender: { name: 'Vision INFIX®', email: senderEmail },
     replyTo: { email: senderEmail, name: 'Vision INFIX®' },
-    to: [{ email: email.trim() }],
+    to: [{ email }],
     subject: 'Codice di verifica OTP - Vision INFIX®',
     htmlContent: `<div style="font-family: Arial, sans-serif; padding: 20px; color: #333;">
       <h2>Vision INFIX® - Verifica Email</h2>
@@ -536,13 +542,20 @@ app.post('/api/send-otp', (req, res) => {
     brevoRes.on('data', (chunk) => (body += chunk));
     brevoRes.on('end', () => {
       if (brevoRes.statusCode >= 200 && brevoRes.statusCode < 300) {
+        console.log(`[OTP] Brevo OK (${brevoRes.statusCode}) per ${email}:`, body);
         return res.json({ success: true, message: 'OTP inviato con successo.' });
       }
-      return res.status(500).json({ error: "Errore durante l'invio dell'email via Brevo." });
+      console.error(`[OTP] Brevo ERRORE (${brevoRes.statusCode}) per ${email}:`, body);
+      return res.status(500).json({
+        error: "Errore durante l'invio dell'email via Brevo.",
+        brevoStatus: brevoRes.statusCode,
+        brevoDetail: body
+      });
     });
   });
 
-  brevoReq.on('error', () => {
+  brevoReq.on('error', (netErr) => {
+    console.error(`[OTP] Errore rete Brevo per ${email}:`, netErr.message);
     return res.status(500).json({ error: 'Errore interno del server.' });
   });
 
@@ -563,7 +576,7 @@ app.post('/api/verify-otp', (req, res) => {
     return res.status(400).json({ error: 'Codice OTP errato o scaduto.' });
   }
 
-  if (record.code === otp.trim()) {
+  if (record.code === String(otp).trim()) {
     otpStore.delete(key);
     const user = getOrCreateUser(key);
     return res.json({ success: true, message: 'Verificato con successo!', credits: user.credits, plan: user.plan });
@@ -625,7 +638,7 @@ app.post('/api/visual-generate', async (req, res) => {
       return res.status(400).json({ error: 'Nessuna immagine fornita.' });
     }
 
-    const geminiKey = process.env.GEMINI_API_KEY;
+    const geminiKey = (process.env.GEMINI_API_KEY || '').trim();
     if (!geminiKey) {
       return res.status(500).json({ error: "GEMINI_API_KEY mancante nelle variabili d'ambiente di Render." });
     }
@@ -753,7 +766,7 @@ app.post('/api/visual-image', async (req, res) => {
       hexColor
     } = req.body;
 
-    const geminiKey = process.env.GEMINI_API_KEY;
+    const geminiKey = (process.env.GEMINI_API_KEY || '').trim();
     if (!geminiKey) {
       return res.status(500).json({ error: "GEMINI_API_KEY mancante nelle variabili d'ambiente di Render." });
     }
