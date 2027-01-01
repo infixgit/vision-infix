@@ -78,7 +78,7 @@
 
         @media print {
             @page { size: A4 portrait; margin: 10mm; }
-            * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            *, *::before, *::after { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
             body { background: #fff; margin: 0; padding: 0; max-width: none; }
             .card { box-shadow: none; border: none; padding: 0; }
             .card > :not(#resultArea) { display: none !important; }
@@ -125,27 +125,27 @@
                         <label for="privacy-checkbox" style="cursor: pointer; margin: 0;">Accetto l'informativa sulla privacy.</label>
                     </div>
 
-                    <button id="send-otp-btn" class="btn-green" onclick="richiediCodiceOtp()">Invia Codice OTP ✉️</button>
+                    <button type="button" id="send-otp-btn" class="btn-green" onclick="richiediCodiceOtp()">Invia Codice OTP ✉️</button>
                 </div>
 
                 <div id="step-otp-container" style="display: none; flex-direction: column; gap: 8px; align-items: center; margin-top: 6px; width: 100%;">
                     <p style="font-size: 12px; color: #1b5e20; margin: 0;">Codice OTP inviato a <strong id="sent-email-label"></strong></p>
                     <input type="text" id="otp-input" placeholder="Codice a 6 cifre..." style="letter-spacing: 2px; font-weight: bold; width: 100%; max-width: 200px; padding: 8px;">
-                    <button onclick="verificaCodiceOtpEAccedi()" class="btn-green">Verifica e Accedi 🚀</button>
+                    <button type="button" onclick="verificaCodiceOtpEAccedi()" class="btn-green">Verifica e Accedi 🚀</button>
                 </div>
                 <div id="trial-error-msg" style="color: #d9534f; font-size: 12px; margin-top: 6px; display: none; font-weight: bold;"></div>
             </div>
 
             <div class="pro-banner">
                 <span>🔒 Vision PRO & Analisi Illimitate</span>
-                <button onclick="scrollToPacks()">Scopri i Piani PRO</button>
+                <button type="button" onclick="scrollToPacks()">Scopri i Piani PRO</button>
             </div>
 
             <div class="pack-buttons-container" id="packs-container">
-                <button class="pack-btn" onclick="avviaCheckout('pack_1')">Pack 1 (60€)</button>
-                <button class="pack-btn" onclick="avviaCheckout('pack_2')">Pack 2 (110€)</button>
-                <button class="pack-btn" onclick="avviaCheckout('pack_3')">Pack 3 (150€)</button>
-                <button class="pack-btn pro-unlimited" onclick="avviaCheckout('pro_unlimited')">PRO Unlimited (49€/mese)</button>
+                <button type="button" class="pack-btn" onclick="avviaCheckout('pack_1')">Pack 1 (60€)</button>
+                <button type="button" class="pack-btn" onclick="avviaCheckout('pack_2')">Pack 2 (110€)</button>
+                <button type="button" class="pack-btn" onclick="avviaCheckout('pack_3')">Pack 3 (150€)</button>
+                <button type="button" class="pack-btn pro-unlimited" onclick="avviaCheckout('pro_unlimited')">PRO Unlimited (49€/mese)</button>
             </div>
 
             <div class="auth-links">
@@ -159,7 +159,7 @@
                     <span style="background: #fff; padding: 4px 10px; border-radius: 5px; border: 1px solid #cbd5e0; font-size: 12px;">
                         Crediti: <span id="credits-counter-display" style="color: #28a745; font-weight: bold;">--</span>
                     </span>
-                    <button onclick="eseguiLogout()" style="background: #e53e3e; color: #fff; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; font-size: 11px; font-weight: bold;">Esci 🚪</button>
+                    <button type="button" onclick="eseguiLogout()" style="background: #e53e3e; color: #fff; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; font-size: 11px; font-weight: bold;">Esci 🚪</button>
                 </div>
             </div>
         </div>
@@ -295,10 +295,10 @@
             <h4>⚠️ Crediti Esauriti! Sblocca un pacchetto per continuare</h4>
             <p style="font-size: 12px; color: #666; margin: 4px 0;">Le tue prove gratuite sono terminate. Scegli un pacchetto:</p>
             <div class="pack-buttons-container">
-                <button class="pack-btn" onclick="avviaCheckout('pack_1')">Pack 1 (60€)</button>
-                <button class="pack-btn" onclick="avviaCheckout('pack_2')">Pack 2 (110€)</button>
-                <button class="pack-btn" onclick="avviaCheckout('pack_3')">Pack 3 (150€)</button>
-                <button class="pack-btn pro-unlimited" onclick="avviaCheckout('pro_unlimited')">PRO Unlimited (49€/mese)</button>
+                <button type="button" class="pack-btn" onclick="avviaCheckout('pack_1')">Pack 1 (60€)</button>
+                <button type="button" class="pack-btn" onclick="avviaCheckout('pack_2')">Pack 2 (110€)</button>
+                <button type="button" class="pack-btn" onclick="avviaCheckout('pack_3')">Pack 3 (150€)</button>
+                <button type="button" class="pack-btn pro-unlimited" onclick="avviaCheckout('pro_unlimited')">PRO Unlimited (49€/mese)</button>
             </div>
         </div>
 
@@ -373,9 +373,29 @@
         </div>
     </div>
 
+    <div id="reset-password-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 1001;">
+        <div style="background: #fff; padding: 25px; border-radius: 10px; width: 320px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); text-align: left; box-sizing: border-box;">
+            <h3 style="margin-top: 0; color: #111; font-size: 1.2rem;">Reimposta Password</h3>
+            <label style="font-size: 12px; font-weight: bold; color: #444;">Email</label>
+            <input type="email" id="reset-email" placeholder="nome@email.com" style="width: 100%; padding: 8px; margin: 5px 0 12px 0; border: 1px solid #cbd5e0; border-radius: 5px; box-sizing: border-box;" />
+            <label style="font-size: 12px; font-weight: bold; color: #444;">Nuova Password</label>
+            <input type="password" id="reset-new-password" placeholder="Nuova password sicura" style="width: 100%; padding: 8px; margin: 5px 0 15px 0; border: 1px solid #cbd5e0; border-radius: 5px; box-sizing: border-box;" />
+            <button type="button" id="reset-password-btn" onclick="eseguiResetPassword()" style="background: #28a745; color: #fff; padding: 10px; border: none; border-radius: 5px; width: 100%; cursor: pointer; font-weight: bold; font-size: 14px;">Aggiorna Password</button>
+            <button type="button" onclick="tornaALoginDaReset()" style="background: #e2e8f0; color: #333; padding: 8px; border: none; border-radius: 5px; width: 100%; margin-top: 8px; cursor: pointer; font-weight: 600;">Torna al Login</button>
+            <p id="reset-password-msg" style="font-size: 12px; margin-top: 10px; text-align: center; font-weight: bold;"></p>
+        </div>
+    </div>
+
     <script>
         const RENDER_BACKEND_URL = 'https://vision-infix-staging.onrender.com';
         const GEMINI_WEB_URL = 'https://gemini.google.com/app';
+        const STRIPE_PAYMENT_LINKS = {
+            pack_1: 'https://buy.stripe.com/test_eVq4gBbhQ7RS2ud5M2cbC00',
+            pack_2: 'https://buy.stripe.com/test_eVqbJ30Dcgoo6KtcaqcbC01',
+            pack_3: 'https://buy.stripe.com/test_28EfZjbhQ6NOb0JcaqcbC02',
+            pro_unlimited: 'https://buy.stripe.com/test_fZudRbdpY4FG4Cl5M2cbC03'
+        };
+
         let currentOtpEmail = '';
         let ultimaConfigurazioneDopo = {
             macroKey: '',
@@ -921,15 +941,21 @@
 
             const emailLower = email.toLowerCase();
             let displayCredits = credits;
-            if (emailLower === 'infix@outlook.it') { displayCredits = 'PRO Illimitato 🚀'; }
-            else if (emailLower === 'santino.simoncello@libero.it') { if (displayCredits === null || parseInt(displayCredits) > 50) displayCredits = '50'; }
-            else { if (displayCredits === null) displayCredits = '2'; }
+
+            if (emailLower === 'infix@outlook.it') {
+                displayCredits = 'PRO Illimitato 🚀';
+            } else if (emailLower === 'santino.simoncello@libero.it') {
+                displayCredits = '50';
+            } else if (displayCredits === null || displayCredits === undefined || displayCredits === '') {
+                displayCredits = '2';
+            }
 
             localStorage.setItem('infix_visual_user_email', email);
             localStorage.setItem('infix_visual_credits', displayCredits);
             document.getElementById('credits-counter-display').innerText = displayCredits;
 
-            if (emailLower !== 'infix@outlook.it' && parseInt(displayCredits) <= 0) {
+            const numericCredits = parseInt(displayCredits, 10);
+            if (emailLower !== 'infix@outlook.it' && !Number.isNaN(numericCredits) && numericCredits <= 0) {
                 document.getElementById('visualForm').style.display = 'none';
                 document.getElementById('stripePaywall').style.display = 'block';
             } else {
@@ -939,7 +965,7 @@
 
         async function richiediCodiceOtp() {
             const email = document.getElementById('trial-email-input').value.trim().toLowerCase();
-            const captcha = parseInt(document.getElementById('captcha-input').value.trim());
+            const captcha = parseInt(document.getElementById('captcha-input').value.trim(), 10);
             const privacy = document.getElementById('privacy-checkbox').checked;
             const errorMsg = document.getElementById('trial-error-msg');
             const sendBtn = document.getElementById('send-otp-btn');
@@ -980,7 +1006,9 @@
                 });
                 const data = await response.json();
                 if (response.ok) {
-                    let initialCredits = (currentOtpEmail.toLowerCase() === 'infix@outlook.it') ? 'PRO Illimitato' : ((currentOtpEmail.toLowerCase() === 'santino.simoncello@libero.it') ? '50' : '2');
+                    const initialCredits = (currentOtpEmail.toLowerCase() === 'infix@outlook.it')
+                        ? 'PRO Illimitato'
+                        : ((currentOtpEmail.toLowerCase() === 'santino.simoncello@libero.it') ? '50' : '2');
                     attivaSessioneUtente(currentOtpEmail, initialCredits);
                 } else {
                     errorMsg.innerText = data.error || "OTP errato."; errorMsg.style.display = 'block';
@@ -990,9 +1018,88 @@
             }
         }
 
-        function mostraLoginModal(e) { e.preventDefault(); document.getElementById('login-modal').style.display = 'flex'; }
+        function mostraLoginModal(e) {
+            if (e) e.preventDefault();
+            document.getElementById('login-msg').innerText = '';
+            document.getElementById('login-modal').style.display = 'flex';
+        }
         function chiudiLoginModal() { document.getElementById('login-modal').style.display = 'none'; }
-        function mostraResetPasswordModal(e) { e.preventDefault(); alert("Per reimpostare la password contatta assistenza INFIX®."); }
+
+        function mostraResetPasswordModal(e) {
+            if (e) e.preventDefault();
+            chiudiLoginModal();
+            const savedEmail = (localStorage.getItem('infix_visual_user_email') || currentOtpEmail || document.getElementById('login-email').value || '').trim();
+            document.getElementById('reset-email').value = savedEmail;
+            document.getElementById('reset-new-password').value = '';
+            document.getElementById('reset-password-msg').innerText = '';
+            document.getElementById('reset-password-msg').style.color = '#333';
+            document.getElementById('reset-password-modal').style.display = 'flex';
+        }
+
+        function chiudiResetPasswordModal() { document.getElementById('reset-password-modal').style.display = 'none'; }
+
+        function tornaALoginDaReset() {
+            chiudiResetPasswordModal();
+            mostraLoginModal();
+        }
+
+        async function eseguiResetPassword() {
+            const email = document.getElementById('reset-email').value.trim().toLowerCase();
+            const newPassword = document.getElementById('reset-new-password').value;
+            const msgEl = document.getElementById('reset-password-msg');
+            const btn = document.getElementById('reset-password-btn');
+
+            if (!email || !email.includes('@')) {
+                msgEl.style.color = '#d9534f';
+                msgEl.innerText = "Inserisci un'email valida.";
+                return;
+            }
+            if (!newPassword || newPassword.length < 6) {
+                msgEl.style.color = '#d9534f';
+                msgEl.innerText = "Inserisci una password di almeno 6 caratteri.";
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerText = "Aggiornamento in corso...";
+            msgEl.style.color = '#444';
+            msgEl.innerText = '';
+
+            const endpoints = ['/api/reset-password', '/api/auth/reset-password'];
+
+            try {
+                let response = null;
+                let data = {};
+
+                for (const path of endpoints) {
+                    response = await fetch(`${RENDER_BACKEND_URL}${path}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ email, newPassword, password: newPassword })
+                    });
+                    data = await response.json().catch(() => ({}));
+                    if (response.status !== 404 && response.status !== 405) {
+                        break;
+                    }
+                }
+
+                if (response && response.ok) {
+                    msgEl.style.color = '#28a745';
+                    msgEl.innerText = data.message || "Password aggiornata. Ora puoi accedere.";
+                    document.getElementById('login-email').value = email;
+                } else {
+                    msgEl.style.color = '#d9534f';
+                    msgEl.innerText = data.error || "Impossibile aggiornare la password.";
+                }
+            } catch (_) {
+                msgEl.style.color = '#d9534f';
+                msgEl.innerText = "Errore di connessione al server.";
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "Aggiorna Password";
+            }
+        }
+
         function scrollToPacks() { window.scrollTo({ top: document.getElementById('packs-container').offsetTop, behavior: 'smooth' }); }
 
         function eseguiLoginPassword() {
@@ -1107,6 +1214,21 @@
                     document.getElementById('resultArea').style.display = 'block';
                     document.getElementById('resultArea').scrollIntoView({ behavior: 'smooth' });
 
+                    const currentEmail = (localStorage.getItem('infix_visual_user_email') || '').toLowerCase();
+                    const currentCreditsRaw = localStorage.getItem('infix_visual_credits') || '';
+                    const currentNumeric = parseInt(currentCreditsRaw, 10);
+
+                    if (currentEmail !== 'infix@outlook.it' && !Number.isNaN(currentNumeric)) {
+                        const nextCredits = Math.max(0, currentNumeric - 1);
+                        localStorage.setItem('infix_visual_credits', String(nextCredits));
+                        document.getElementById('credits-counter-display').innerText = String(nextCredits);
+
+                        if (nextCredits <= 0) {
+                            document.getElementById('visualForm').style.display = 'none';
+                            document.getElementById('stripePaywall').style.display = 'block';
+                        }
+                    }
+
                     const statusEl = document.getElementById('afterSlotStatus');
                     if (statusEl) statusEl.innerText = 'Generazione immagine "Dopo" con IA in corso...';
 
@@ -1179,7 +1301,25 @@
         }
 
         function avviaCheckout(planKey) {
-            window.location.href = "https://buy.stripe.com/INFIX_LINK";
+            const baseUrl = STRIPE_PAYMENT_LINKS[planKey];
+            if (!baseUrl) {
+                alert("Pacchetto di pagamento non riconosciuto.");
+                return;
+            }
+
+            const url = new URL(baseUrl);
+            const email = (
+                localStorage.getItem('infix_visual_user_email') ||
+                currentOtpEmail ||
+                ''
+            ).trim().toLowerCase();
+
+            if (email) {
+                url.searchParams.set('prefilled_email', email);
+                url.searchParams.set('client_reference_id', email);
+            }
+
+            window.open(url.toString(), '_blank', 'noopener,noreferrer');
         }
 
         function eseguiLogout() { localStorage.clear(); location.reload(); }
